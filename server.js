@@ -171,7 +171,7 @@ function sendLobby(room) {
   for (const p of room.players) {
     if (!p.sock) continue;
     p.sock.emit('lobby', {
-      code: room.code, commit: room.commit, max: MAX_PLAYERS, min: MIN_PLAYERS, startsIn: room.startsIn,
+      code: room.code, private: !room.public, commit: room.commit, max: MAX_PLAYERS, min: MIN_PLAYERS, startsIn: room.startsIn,
       youHost: room.players[0] === p,
       players: room.players.map((q, k) => ({ name: q.name, col: q.col, you: q === p, host: k === 0 })),
     });
@@ -179,6 +179,7 @@ function sendLobby(room) {
 }
 function updateCountdown(room) {
   if (room.phase !== 'lobby') return;
+  if (!room.public) return;            // private rooms wait for the host to press Start, so friends have time to arrive
   if (room.players.length >= MIN_PLAYERS && !room.countdown) {
     room.startsIn = LOBBY_COUNTDOWN;
     room.countdown = setInterval(() => {
@@ -292,8 +293,21 @@ io.on('connection', sock => {
     const token = String(data.token || '').slice(0, 64);
     if (token.length < 8) return;
     // reconnect to a running match
-    const old = byToken.get(token);
-    if (old && rooms.get(old.code) === old) {
+    // Rejoining is only for the same room. Asking for a different room code (a new private room, or an invite link)
+    // leaves the old seat: before this, a tab that had played a public match was put straight back into it.
+    const old = byToken.get(token), want = cleanCode(data.room);
+    if (old && rooms.get(old.code) === old && want && want !== old.code) {
+      const p = old.players.find(q => q.token === token);
+      if (p) {
+        if (p.sock && p.sock !== sock) p.sock.disconnect(true);
+        p.sock = null;
+        if (old.phase === 'lobby') {
+          old.players = old.players.filter(q => q !== p);
+          if (!old.players.length) destroyRoom(old); else { updateCountdown(old); sendLobby(old); }
+        }
+      }
+      byToken.delete(token);
+    } else if (old && rooms.get(old.code) === old) {
       const p = old.players.find(q => q.token === token);
       if (p) {
         if (p.sock && p.sock !== sock) p.sock.disconnect(true);
