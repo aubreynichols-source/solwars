@@ -3,6 +3,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const { catalog } = require('./catalog');
+const { isOffensive } = require('./names');
 
 const KEYS = ['mf_cr', 'mf_bal', 'mf_owned', 'mf_xp', 'mf_equip', 'mf_color', 'mf_farm', 'mf_purchases'];
 const SESSION_DAYS = 180;
@@ -78,7 +79,7 @@ function makeApi({ store, allowTestSol, privy, now = () => Date.now() }) {
 
   // ---- you ----
   router.get('/me', auth, (req, res) => res.json(me(req.acct)));
-  router.post('/me/name', auth, (req, res) => { const n = cleanName(req.body && req.body.name); if (!n) return res.status(400).json({ error: 'Pick a name with letters or numbers.' }); S.acctName.run(n, req.acct.id); res.json({ name: n }); });
+  router.post('/me/name', auth, (req, res) => { const n = cleanName(req.body && req.body.name); if (!n) return res.status(400).json({ error: 'Pick a name with letters or numbers.' }); if (isOffensive(n)) return res.status(400).json({ error: 'Pick a different name. Names are shown to every player.' }); S.acctName.run(n, req.acct.id); res.json({ name: n }); });
 
   // ---- hideout ----
   router.post('/hideout/collect', auth, (req, res) => { const n = change(req.acct, 'collect', a => a.farmCollect()); ok(res, req.acct, { n }); });

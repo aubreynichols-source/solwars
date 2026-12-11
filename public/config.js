@@ -8,3 +8,6 @@ window.MF_EDITION = 'web';
 // MF_COMMUNITY: a Discord invite or waitlist link (must start with https://). When set, the front page and the
 //   end-of-match screen show a "Join the community" button. Leave empty to hide it.
 window.MF_COMMUNITY = '';
+// MF_SHOW_SOL: true shows the SOL buy-in preview in single-player matches. Off for playtests: real SOL is not live,
+//   and a money label on a free game confuses testers.
+window.MF_SHOW_SOL = false;

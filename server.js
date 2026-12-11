@@ -15,6 +15,8 @@ const crypto = require('crypto');
 const { createSim } = require('./server/sim');
 const { openStore } = require('./server/store');
 const { makeApi, makePrivy } = require('./server/api');
+const { startBackups, report, makeFunnel } = require('./server/ops');
+const { isOffensive } = require('./server/names');
 const sha256 = s => crypto.createHash('sha256').update(s).digest('hex');
 
 const PORT = process.env.PORT || 3000;
@@ -59,7 +61,7 @@ app.use((req, res, next) => {
   if (req.secure || req.headers['x-forwarded-proto'] === 'https') res.setHeader('Strict-Transport-Security', 'max-age=15552000');
   next();
 });
-app.get('/healthz', (req, res) => res.json({ ok: true, tickAvgMs: perf.ticks ? +(perf.ms / perf.ticks).toFixed(2) : 0, tickMaxMs: +perf.max.toFixed(1), rooms: rooms.size, players: [...rooms.values()].reduce((n, r) => n + r.players.length, 0) }));
+app.get('/healthz', (req, res) => res.status(draining ? 503 : 200).json({ ok: !draining, tickAvgMs: perf.ticks ? +(perf.ms / perf.ticks).toFixed(2) : 0, tickMaxMs: +perf.max.toFixed(1), rooms: rooms.size, players: [...rooms.values()].reduce((n, r) => n + r.players.length, 0) }));
 // Finished matches, for the Provably fair page and tools/verify.js
 app.use('/api', (req, res, next) => {
   const o = req.headers.origin;
@@ -79,6 +81,11 @@ app.use('/api', (req, res, next) => {
   next();
 });
 const store = openStore(DATA_FILE);
+const backups = startBackups(store, DATA_FILE);
+const funnel = makeFunnel(store);
+if (process.env.NODE_ENV === 'production' && !process.env.DATA_DIR && !process.env.DATA_FILE)
+  console.warn('WARNING: DATA_DIR is not set, so accounts are kept in ' + DATA_FILE + '. Unless a persistent volume is mounted there, every redeploy deletes every account.');
+console.log('database', DATA_FILE, '· backups in', backups.dir || '(none)');
 const accounts = makeApi({ store, allowTestSol: ALLOW_TEST_SOL, privy: makePrivy(process.env.PRIVY_APP_ID, process.env.PRIVY_VERIFICATION_KEY) });
 app.get('/api/rooms', (req, res) => {
   let waiting = 0, playing = 0, open = 0, matches = 0;
@@ -95,6 +102,21 @@ app.get('/api/match/:code', (req, res) => {
   if (live) return res.json({ code, commit: live.commit, live: true });   // seed stays secret until the match ends
   res.status(404).json({ error: 'No finished match with that code. Records are kept for the newest 200 matches and are lost when the server restarts.' });
 });
+const small = express.json({ limit: '8kb', type: ['application/json', 'text/plain'] });
+let clientLogs = 0, clientWin = 0;
+app.post('/api/clientlog', small, (req, res) => {
+  const now = Date.now(); if (now - clientWin > 60e3) { clientWin = now; clientLogs = 0; }
+  if (++clientLogs <= 60) {
+    const b = req.body || {}, s = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
+    const e = new Error(s(b.msg, 300)); e.name = 'BrowserError'; e.stack = 'BrowserError: ' + s(b.msg, 300) + '\n' + s(b.stack, 1500);
+    console.error('[browser]', s(b.page, 60), s(b.msg, 300), s(b.src, 200) + ':' + (b.line | 0));
+    report(e, { where: 'browser', page: s(b.page, 60), src: s(b.src, 200), line: b.line | 0, ua: s(b.ua, 160), screen: (b.w | 0) + 'x' + (b.h | 0) });
+  }
+  res.sendStatus(204);
+});
+app.post('/api/ev', small, (req, res) => { try { funnel.add(String((req.body && req.body.step) || '')); } catch (_) {} res.sendStatus(204); });
+// Daily anonymous counts: visit -> play -> finish, plus multiplayer joins, returning visitors and hideout visits.
+app.get('/api/funnel', (req, res) => res.json({ steps: funnel.STEPS, days: funnel.days(Math.min(90, Math.max(1, +req.query.days || 14))) }));
 app.use('/api', accounts.router);
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: 0 }));
 
@@ -112,7 +134,7 @@ const socketsByIp = new Map();      // address -> open connections
 const roomsByIp = new Map();        // address -> lobbies it created that are still open
 const ipOf = sock => realIp(sock.handshake.headers['x-forwarded-for'], sock.handshake.address) || 'unknown';
 
-const cleanName = s => (String(s || '').replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 16)) || 'Player';
+const cleanName = s => { const n = String(s || '').replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 16); return n && !isOffensive(n) ? n : 'Player'; };
 const cleanCol = s => (/^#[0-9a-f]{6}$/i.test(String(s)) ? String(s).toLowerCase() : '');
 const SKIN_KEYS = ['territory', 'border', 'trail', 'blast', 'boat'];
 const cleanSkin = k => { const o = {}; for (const c of SKIN_KEYS) o[c] = k && /^[a-z]{1,12}$/.test(k[c]) ? k[c] : 'classic'; return o; };   // looks only; never affects the match
@@ -184,7 +206,7 @@ function startMatch(room) {
     room.rec = { v: 1, id: room.code + '-' + started.toString(36), code: room.code, started, commit: room.commit, clientSeeds, map, limitMs: MATCH_MINUTES * 60000,
       names: room.players.map(p => p.name), cols: room.players.map(p => p.col), spawns: [], cmds: [] };
   } catch (e) {
-    console.error('match failed to start', e);
+    console.error('match failed to start', e); report(e, { where: 'start' });
     for (const p of room.players) if (p.sock) p.sock.emit('busy', 'The match could not start. Please try again.');
     destroyRoom(room); return;
   }
@@ -238,7 +260,7 @@ function tickRoom(room) {
       for (const p of paid ? room.players : []) {
         if (!p.acct) continue;
         const k = res.findIndex(r => r.id === p.pid); if (k < 0) continue;
-        try { const got = accounts.awardMatch(room.rec.id, p.acct, { share: res[k].share, won: over.leader === p.pid, rank: k + 1 }); if (got && p.sock) p.sock.emit('reward', got); } catch (e) { console.error('award failed', e); }
+        try { const got = accounts.awardMatch(room.rec.id, p.acct, { share: res[k].share, won: over.leader === p.pid, rank: k + 1 }); if (got && p.sock) p.sock.emit('reward', got); } catch (e) { console.error('award failed', e); report(e, { where: 'award' }); }
       }
       console.log(`[${room.code}] match over`, JSON.stringify(sim.results().slice(0, 3)));
       setTimeout(() => destroyRoom(room), 30000);
@@ -249,7 +271,7 @@ function tickRoom(room) {
     else room.emptySince = 0;
     const dt = performance.now() - t0; perf.ticks++; perf.ms += dt; if (dt > perf.max) perf.max = dt;
   } catch (e) {
-    console.error(`[${room.code}] tick failed`, e);
+    console.error(`[${room.code}] tick failed`, e); report(e, { where: 'tick', room: room.code, phase: room.phase });
     broadcast(room, 'busy', 'This match hit a server error and was stopped.');
     destroyRoom(room);
   }
@@ -266,6 +288,7 @@ io.on('connection', sock => {
 
   sock.on('join', data => {
     if (me || !data || typeof data !== 'object') return;
+    if (draining) { sock.emit('busy', 'The server is restarting for an update. Try again in a minute.'); return; }
     const token = String(data.token || '').slice(0, 64);
     if (token.length < 8) return;
     // reconnect to a running match
@@ -321,7 +344,7 @@ io.on('connection', sock => {
       if (clean.t === 'dctl') { const k = room.sim.droneIdx(c.u); if (k < 0) return ack({ r: 'x' }); clean.k = k; if (c.man !== undefined) clean.man = c.man ? 1 : 0; if (typeof c.st === 'number' && Number.isFinite(c.st)) clean.st = Math.max(-1, Math.min(1, c.st)); if (c.dv) clean.dv = 1; }
       if (room.rec.cmds.length < MAX_RECORDED_CMDS) room.rec.cmds.push([room.simTicks, me.pid, clean]); else room.rec.truncated = true;   // replay no longer possible, and the record says so
       ack(room.sim.cmd(me.pid, clean));
-    } catch (e) { console.error(`[${room.code}] command failed`, c, e); ack({ r: 'x' }); }
+    } catch (e) { console.error(`[${room.code}] command failed`, c, e); report(e, { where: 'command', room: room.code, cmd: String(c && c.t) }); ack({ r: 'x' }); }
   });
 
   if (DEV) sock.on('dev', n => { if (me && room && room.sim && me.pid >= 0) { room.sim.devGold(me.pid, Math.min(1e9, +n || 0)); room.rec.dev = true; } });
@@ -338,5 +361,33 @@ io.on('connection', sock => {
 });
 
 server.listen(PORT, () => console.log(`Moneyfront on http://localhost:${PORT}`));
-process.on('uncaughtException', e => console.error('uncaught', e));
-process.on('unhandledRejection', e => console.error('unhandled', e));
+process.on('uncaughtException', e => { console.error('uncaught', e); report(e, { where: 'uncaught' }); });
+process.on('unhandledRejection', e => { console.error('unhandled', e); report(e, { where: 'unhandled' }); });
+
+// ---- Restarts (every deploy) ----
+// The host sends SIGTERM and gives a short grace period before it kills the process. Use it: no new matches start,
+// people in lobbies are told to come back in a minute, running matches get the rest of the grace period, then
+// everyone is told why the match stopped and the database is closed cleanly.
+// Northflank waits 30 seconds by default; SHUTDOWN_WAIT_SECONDS should stay a few seconds under the host's limit.
+let draining = false;
+function shutdown(sig) {
+  if (draining) return; draining = true;
+  const wait = Math.max(0, +process.env.SHUTDOWN_WAIT_SECONDS || 20) * 1000;
+  const playing = [...rooms.values()].filter(r => r.phase === 'pick' || r.phase === 'play');
+  console.log(`${sig}: restarting. ${playing.length} running match(es) get up to ${wait / 1000}s.`);
+  for (const r of rooms.values()) if (r.phase === 'lobby') { broadcast(r, 'busy', 'The server is restarting for an update. Try again in a minute.'); destroyRoom(r); }
+  broadcast({ players: playing.flatMap(r => r.players) }, 'notice', 'Server update in ' + Math.round(wait / 1000) + ' seconds. This match will stop then.');
+  server.close();
+  const t0 = Date.now();
+  const iv = setInterval(() => {
+    const left = [...rooms.values()].filter(r => r.phase === 'pick' || r.phase === 'play');
+    if (left.length && Date.now() - t0 < wait) return;
+    clearInterval(iv);
+    for (const r of left) { broadcast(r, 'busy', 'This match was stopped for a server update. Sorry about that: start a new one in a minute.'); destroyRoom(r); }
+    backups.run();                      // a copy from just before every deploy
+    try { store.close(); } catch (_) {}
+    setTimeout(() => process.exit(0), 300);
+  }, 500);
+}
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

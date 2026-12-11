@@ -236,7 +236,7 @@ body:has(#pm:not(.out)) #msg,body:has(#pm:not(.out)) .hud-send,body:has(#pm:not(
  .hud-center{font-size:11.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
 </style>
-</head>
+<script src="/ops.js" defer></script></head>
 <body>
 
 <div id="stakeBox" role="dialog" aria-modal="true" aria-label="Stakes preview"><div></div></div>
@@ -506,7 +506,7 @@ function annexCheck(){
 }
 // ---- Stakes preview (web edition, solo): shows how SOL buy-ins and bounties will work. Nothing here moves SOL. ----
 // Each staked nation carries 92.5% of the buy-in as its bounty; whoever eliminates it takes everything it holds.
-const STK={ok:typeof location!=='undefined'&&location.hostname!=='server'&&!/[?&](mp|room|watch|battle)\b/.test(location.search)&&!(typeof window!=='undefined'&&window.MF_EDITION==='steam'),
+const STK={ok:typeof window!=='undefined'&&window.MF_SHOW_SOL===true&&typeof location!=='undefined'&&location.hostname!=='server'&&!/[?&](mp|room|watch|battle)\b/.test(location.search)&&!(typeof window!=='undefined'&&window.MF_EDITION==='steam'),
  tiers:[0,.1,.5,1,5],buy:0,cut:.925,seats:25,b:[],loose:0,taken:0};
 if(STK.ok){let v=NaN;const m=/[?&]stake=([\d.]+)/.exec(location.search);if(m)v=+m[1];else try{const t=localStorage.getItem('mf_stake_pv');if(t!==null)v=+t}catch(_){}STK.buy=STK.tiers.includes(v)?v:.5}
 const solFmt=v=>(v>=10?v.toFixed(1):v.toFixed(2))+' SOL';
@@ -1402,7 +1402,7 @@ function camStep(now){if(!camTw)return;const f=Math.min(1,(now-camTw.t)/750),e=1
  const v=view(),tx=camTw.sx+(innerWidth/2-camTw.sx)*e,ty=camTw.sy+(innerHeight*.44-camTw.sy)*e;cam.x+=tx-((camTw.x+.5)*v.sc+v.ox);cam.y+=ty-((camTw.y+.5)*v.sc+v.oy);view();fullPaint=true;dirty=true;if(f>=1)camTw=null}
 function drawSpawnRing(now,sc,ox,oy){if(!spawnRing)return;const a=(now-spawnRing.t)/1800;if(a>=1){spawnRing=null;return}const X=(spawnRing.x+.5)*sc+ox,Y=(spawnRing.y+.5)*sc+oy;
  cx.save();for(let k=0;k<3;k++){const q=a*1.25-k*.18;if(q<=0||q>=1)continue;cx.strokeStyle='rgba(255,255,255,'+(.9*(1-q))+')';cx.lineWidth=3*(1-q)+1;cx.beginPath();cx.arc(X,Y,(SPAWN_R+2)*sc+q*90,0,7);cx.stroke()}cx.restore();dirty=true}
-function placeStart(i,watch){
+function placeStart(i,watch){if(!watch&&!MP)try{window.MF&&MF.track&&MF.track('play')}catch(_){}
  const x=i%W,y=(i/W)|0;if(!watch){spawnDisc(P[0],x,y);sfx('place');if(testGold)P[0].gold=1e9;spawnFx(x,y)}
  const minD=Math.max(18,Math.sqrt(landTotal/(BOTS+(BOTS?1:Math.max(1,GREYS*.6))))*.55),spots=watch?[]:[[x,y]];
  let placed=0;
@@ -1673,7 +1673,7 @@ function endReward(won,top3,share,sec,xp,lv0){
  if(MP){if(MP.reward)showReward(MP.reward,lv0);else{MP.lv0=lv0;setTimeout(()=>{if(!MP.reward)showReward({r:'No rewards: this match isn\u2019t linked to an account.'},lv0)},6000)}return}
  if(testUsed){showReward({r:'No rewards: test mode was used in this match.'},lv0);return}
  doSoloReward({won:!!won,top3:!!top3,share,seconds:sec},xp).then(R=>showReward(R,lv0))}
-function end(leader){
+function end(leader){try{if(!g.watch)window.MF&&MF.track&&MF.track('finish')}catch(_){}
  g.over=true;dirty=true;{const ab=document.getElementById('alerts');if(ab)ab.innerHTML=''}
  const rows=P.filter(p=>p.placed&&(!p.grey||p.alive)).sort((a,b)=>b.tiles-a.tiles),me=P[0],rank=rows.indexOf(me)+1,bar=winBar();
  const alive=rows.filter(p=>p.alive);let title;
@@ -2590,11 +2590,12 @@ function mpConnect(){
   $('#mpSt').textContent=L.startsIn!=null?'Match starts in '+L.startsIn+'s':L.players.length<L.min?'Waiting for '+(L.min-L.players.length)+' more player'+(L.min-L.players.length===1?'':'s')+'. The host can also start alone.':'';
   if(L.commit)$('#mpFair').innerHTML='Fairness lock: <span style="font-family:ui-monospace,monospace;color:#e8efe9">'+mpEsc(L.commit.slice(0,24))+'…</span> <a href="/fair" target="_blank" rel="noopener" style="color:#b9f55c">What is this?</a>';
   document.getElementById('mpGo').hidden=!L.youHost;$('#msg').textContent=''});
- sock.on('busy',m=>{$('#mpSub').textContent=m||'That match has already started.';$('#mpSt').innerHTML='<a href="/game?mp" style="color:#b9f55c">Join the next open match</a>'});
+ sock.on('notice',m=>flash(String(m||'').slice(0,160)));
+ sock.on('busy',m=>{if(MP.ready&&g&&!g.over)flash(String(m||'').slice(0,160));$('#mpSub').textContent=m||'That match has already started.';$('#mpSt').innerHTML='<a href="/game?mp" style="color:#b9f55c">Join the next open match</a>'});
  sock.on('full',mpFull);sock.on('s',mpSnap);sock.on('over',mpOver);
 }
 function mpRle(a,out){let k=0;for(let j=0;j<a.length;j+=2){out.fill(a[j],k,k+a[j+1]);k+=a[j+1]}return out}
-function mpFull(F){
+function mpFull(F){try{window.MF&&MF.track&&MF.track('mp_join')}catch(_){}
  document.getElementById('mpL').style.display='none';
  MP.me=F.me;MP.n=F.n;MP.reg=new Map();MP.tr=new Map();MP.atk=new Set();MP.ready=false;
  const idx=Math.max(0,MAPS.findIndex(m=>m.id===F.map)),r0=Math.random;let first=true;
@@ -2672,7 +2673,7 @@ function mpFrame(now){
   for(const k in b[1]){const v0=a[1][k]===undefined?b[1][k]:a[1][k];o[k]=v0+(b[1][k]-v0)*f}
  }
 }
-function mpOver(R){
+function mpOver(R){try{window.MF&&MF.track&&MF.track('finish')}catch(_){}
  if(!MP.ready||g.over)return;
  const leader=R&&R.leader>=0?P[mpSw(R.leader)]:null;
  end(leader);

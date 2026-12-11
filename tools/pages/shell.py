@@ -80,7 +80,7 @@ def page(fname, title, active, body, script='', css='', pre=''):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="claude:viewport-fit-sides" content="cover">
 {FONTS}
-<style>{CSS}{css}</style></head>
+<style>{CSS}{css}</style><script src="/ops.js" defer></script></head>
 <body>
 <header class="top"><div class="top-in">
 <a class="logo" href="/"><i>M</i><b>MONEYFRONT</b></a>
