@@ -38,7 +38,7 @@ function createSim(seedHex) {
     location: { search: '', hash: '', hostname: 'server', protocol: 'https:', pathname: '/game', origin: '' },
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
     sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
-    innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1,
+    innerWidth: 1280, innerHeight: 720, devicePixelRatio: 1, MF_HEADLESS: true,
     addEventListener() {}, removeEventListener() {},
     requestAnimationFrame() { return 0; }, cancelAnimationFrame() {},
     setTimeout() { return 0; }, clearTimeout() {}, setInterval() { return 0; }, clearInterval() {},

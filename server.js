@@ -32,9 +32,14 @@ const MAX_ROOMS = +process.env.MAX_ROOMS || 40;
 const EMPTY_ROOM_MS = 60000;
 const MATCH_MINUTES = +process.env.MATCH_MINUTES || 15;   // a match ends on time if nobody has won
 const DEV = process.env.MF_DEV === '1';
-const TRUST_PROXY = process.env.TRUST_PROXY === '1';  // set on Render/Fly/any host that puts a proxy in front, so limits see the real visitor address
-const MAX_SOCKETS_PER_IP = +process.env.MAX_SOCKETS_PER_IP || 8;
+// Set TRUST_PROXY to the number of proxies in front of the server (1 on Northflank, Render or Fly), so limits see the real visitor address.
+// The visitor's own address is the one the nearest trusted proxy added, counted from the right: anything further left is typed by the visitor and can be faked.
+const TRUST_PROXY = Math.max(0, Math.min(5, parseInt(process.env.TRUST_PROXY || '0', 10) || 0));
+const realIp = (xff, direct) => { if (!TRUST_PROXY) return direct; const a = String(xff || '').split(',').map(x => x.trim()).filter(Boolean); return a.length >= TRUST_PROXY ? a[a.length - TRUST_PROXY] : direct; };
+const MAX_SOCKETS_PER_IP = +process.env.MAX_SOCKETS_PER_IP || 24;   // high enough for a group of testers on one Wi-Fi
 const MAX_ROOMS_PER_IP = 3;
+const REWARD_MIN_PLAYERS = 2;      // a room started alone, or with one real player and only alts that never placed, pays nothing
+const REWARD_MIN_SECONDS = 120;    // matches that end sooner pay nothing
 const MAX_RECORDED_CMDS = 60000;                // local testing only: lets a client grant itself gold
 // Colours handed out when a player's own pick is taken or too close to someone else's. All are checked against the map colours.
 const COLS = ['#00a2ff','#e6194b','#00d68f','#f58231','#ffe119','#46e0e0','#911eb4','#f032e6','#7b1e3a','#b9f55c','#c4a6ff','#7c4dff','#ff3d81','#c9a227','#1c1f24','#ff8c00','#9a6324','#18e0ff','#c2410c','#ff2fb3','#5b3bd6','#00e5c8','#ffb000','#d2691e'];
@@ -44,7 +49,7 @@ const MAP_COLS = ['#6aa043', '#548a3c', '#e1e9ee', '#8a8076', '#173f6b', '#29629
 
 const app = express();
 app.disable('x-powered-by');
-if (TRUST_PROXY) app.set('trust proxy', 1);
+if (TRUST_PROXY) app.set('trust proxy', TRUST_PROXY);
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -67,8 +72,8 @@ app.use('/api', (req, res, next) => {
 const hits = new Map();
 setInterval(() => { const t = Date.now(); for (const [k, v] of hits) if (t - v.t > 60000) hits.delete(k); }, 60000).unref();
 app.use('/api', (req, res, next) => {
-  const ip = (TRUST_PROXY && String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()) || req.socket.remoteAddress || '?';
-  const key = ip + (req.path.startsWith('/auth') ? ':auth' : ''), lim = req.path.startsWith('/auth') ? 10 : 120, t = Date.now();
+  const ip = realIp(req.headers['x-forwarded-for'], req.socket.remoteAddress) || '?';
+  const key = ip + (req.path.startsWith('/auth') ? ':auth' : ''), lim = req.path.startsWith('/auth') ? (+process.env.SIGNUPS_PER_MIN || 30) : 120, t = Date.now();
   let h = hits.get(key); if (!h || t - h.t > 60000) { h = { t, n: 0 }; hits.set(key, h); }
   if (++h.n > lim) return res.status(429).json({ error: 'Too many requests. Wait a minute.' });
   next();
@@ -105,7 +110,7 @@ const rooms = new Map();            // code -> room
 const byToken = new Map();          // token -> room (for reconnects)
 const socketsByIp = new Map();      // address -> open connections
 const roomsByIp = new Map();        // address -> lobbies it created that are still open
-const ipOf = sock => (TRUST_PROXY && String(sock.handshake.headers['x-forwarded-for'] || '').split(',')[0].trim()) || sock.handshake.address || 'unknown';
+const ipOf = sock => realIp(sock.handshake.headers['x-forwarded-for'], sock.handshake.address) || 'unknown';
 
 const cleanName = s => (String(s || '').replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 16)) || 'Player';
 const cleanCol = s => (/^#[0-9a-f]{6}$/i.test(String(s)) ? String(s).toLowerCase() : '');
@@ -227,7 +232,10 @@ function tickRoom(room) {
       broadcast(room, 'over', { leader: over.leader, results: sim.results(), code: room.code });
       // pay out to every seat that belongs to an account, worked out from the server's own result
       const res = sim.results();
-      for (const p of room.players) {
+      const seated = new Set(room.players.filter(p => p.acct && res.some(r => r.id === p.pid)).map(p => p.acct));
+      const paid = seated.size >= REWARD_MIN_PLAYERS && room.simTicks * TICK_MS >= REWARD_MIN_SECONDS * 1000;
+      if (!paid) console.log(`[${room.code}] no rewards: ${seated.size} signed-in players, ${Math.round(room.simTicks * TICK_MS / 1000)}s`);
+      for (const p of paid ? room.players : []) {
         if (!p.acct) continue;
         const k = res.findIndex(r => r.id === p.pid); if (k < 0) continue;
         try { const got = accounts.awardMatch(room.rec.id, p.acct, { share: res[k].share, won: over.leader === p.pid, rank: k + 1 }); if (got && p.sock) p.sock.emit('reward', got); } catch (e) { console.error('award failed', e); }
@@ -309,7 +317,8 @@ io.on('connection', sock => {
         return ack({ r });
       }
       if (room.phase !== 'play') return ack({ r: 'The match is not running.' });
-      const clean = { t: String(c.t).slice(0, 12), i: Number.isInteger(c.i) ? c.i : undefined, o: Number.isInteger(c.o) ? c.o : undefined, f: typeof c.f === 'number' ? Math.round(c.f * 100) / 100 : undefined };
+      const clean = { t: String(c.t).slice(0, 12), i: Number.isInteger(c.i) ? c.i : undefined, o: Number.isInteger(c.o) ? c.o : undefined, f: typeof c.f === 'number' && Number.isFinite(c.f) ? Math.round(c.f * 100) / 100 : undefined };
+      if (clean.t === 'dctl') { const k = room.sim.droneIdx(c.u); if (k < 0) return ack({ r: 'x' }); clean.k = k; if (c.man !== undefined) clean.man = c.man ? 1 : 0; if (typeof c.st === 'number' && Number.isFinite(c.st)) clean.st = Math.max(-1, Math.min(1, c.st)); if (c.dv) clean.dv = 1; }
       if (room.rec.cmds.length < MAX_RECORDED_CMDS) room.rec.cmds.push([room.simTicks, me.pid, clean]); else room.rec.truncated = true;   // replay no longer possible, and the record says so
       ack(room.sim.cmd(me.pid, clean));
     } catch (e) { console.error(`[${room.code}] command failed`, c, e); ack({ r: 'x' }); }

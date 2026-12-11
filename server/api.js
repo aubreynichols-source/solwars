@@ -94,7 +94,7 @@ function makeApi({ store, allowTestSol, privy, now = () => Date.now() }) {
     const b = req.body || {}, kind = String(b.kind || ''), cat = b.cat == null ? null : String(b.cat), id = b.id == null ? null : String(b.id), cur = b.cur === 'cr' ? 'cr' : undefined;
     if (!['item', 'bundle', 'pass'].includes(kind)) return no(res, req.acct, 'Unknown purchase.');
     const r = change(req.acct, 'buy', a => {
-      if (kind === 'item' && !a.itemOf(cat, id)) return 'Unknown item.';
+      if (kind === 'item' && !(cat && Object.prototype.hasOwnProperty.call(a.SKINS, cat) && a.itemOf(cat, id))) return 'Unknown item.';
       const err = a.buy(kind, cat, id, cur); if (err) return err;
       // whatever was just bought is worn straight away, as on the page
       if (kind === 'item') { if (cat === 'color') a.lsSet('mf_color', id); else { const e = a.skinLoad(); e[cat] = id; a.skinSave(e); } }

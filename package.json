@@ -9,7 +9,9 @@
     "verify": "node tools/verify.js",
     "build:steam": "node tools/build-steam.js",
     "check:cosmetics": "node tools/check-cosmetics.js",
-    "test:api": "node tests/api.test.js"
+    "test:api": "node tests/api.test.js",
+    "test:security": "node tests/security-check.js",
+    "test:mp": "node tests/multiplayer-e2e.js"
   },
   "dependencies": {
     "express": "^4.18.2",

@@ -88,7 +88,7 @@ globalThis.MPX={
   if(g.pick||g.over)return{r:'The match is not running.'};if(!p.alive)return{r:'You are out of this match.'};
   const f=Math.max(.05,Math.min(1,+c.f||.2)),i=c.i;
   if(c.t==='atk'){const o=c.o;if(o!==NEUTRAL&&(!Number.isInteger(o)||o<0||o>=P.length||o===pid||!P[o].alive))return{r:'far'};return{r:startAttack(p,o,p.troops*f)}}
-  if(c.t==='dctl'){const d=drones.find(q=>q._u===c.u);return{r:droneCtl(p,d,{man:c.man===undefined?undefined:!!c.man,st:c.st===undefined?undefined:+c.st,dv:!!c.dv})}}
+  if(c.t==='dctl'){const d=Number.isInteger(c.k)?drones[c.k]:undefined;return{r:droneCtl(p,d,{man:c.man===undefined?undefined:!!c.man,st:c.st===undefined?undefined:+c.st,dv:!!c.dv})}}
   if(!Number.isInteger(i)||i<0||i>=W*H)return{r:'x'};
   if(c.t==='boat'){SEND=f;const n=boats.length,r=launchBoat(p,i);return{r,x:!r&&boats.length>n?boats[boats.length-1].troops:0}}
   if(c.t==='missile')return{r:fireMissile(p,i)};
@@ -106,6 +106,8 @@ globalThis.MPX={
   for(let i=0;i<owner.length;i++)mix(owner[i]+i*31);for(const p of P){mix(Math.round(p.troops));mix(Math.round(p.gold));mix(p.alive?1:0)}for(const u of units)mix(u.tile*7+u.owner);mix(g.t);
   return('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8)},
  setSkins(a){MPX_skins=a||[]},
+ // a drone's place in the list, so a recorded steering command replays without the snapshot ids
+ droneIdx(u){return Number.isInteger(u)?drones.findIndex(q=>q._u===u):-1},
  devGold(pid,n){if(P[pid])P[pid].gold+=n},
  stats:()=>({t:g.t,alive:P.filter(p=>p.alive&&!p.grey).length,units:units.length,attacks:attacks.length}),
 };

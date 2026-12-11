@@ -59,6 +59,6 @@ const privyToken = (sub, aud = 'test-app', iss = 'privy.io') => { const h = b64(
   ok(L.map(x => x.what).join(',') === 'solo,topup,topup,topup,buy,loadout,loadout', 'ledger: ' + L.map(x => x.what).join(','));
   ok(L[0].d_cr === 450 && L[0].d_xp === 900 && L[4].d_sol < 0, 'ledger records the amounts');
   // sign-up flood limit
-  let limited = false; for (let i = 0; i < 12; i++) { const x = await call('/auth/guest', {}); if (x.s === 429) limited = true; } ok(limited, 'sign-up flood is limited');
+  let limited = false; for (let i = 0; i < 35; i++) { const x = await call("/auth/guest", {}); if (x.s === 429) limited = true; } ok(limited, "sign-up flood is limited (30 a minute per address)");
   console.log('PASSED', pass, 'FAILED', fail); srv.kill(); fs.rmSync(dir, { recursive: true, force: true }); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); srv.kill(); process.exit(1); });
