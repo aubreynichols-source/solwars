@@ -1,37 +1,6 @@
 <!doctype html>
 <html lang="en">
 <head>
-<!--mf-gate--><meta name="robots" content="noindex,nofollow">
-<style>html.mf-locked body>*:not(#mfGate){display:none!important}html.mf-locked body{overflow:hidden}
-#mfGate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,#13241a,#07110d 70%);font-family:'DM Sans',system-ui,sans-serif;color:#edf1e6}
-#mfGate form{width:min(340px,100%);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-#mfGate .mk{width:56px;height:56px;background:#b9f55c;color:#07110d;display:grid;place-items:center;font:900 38px/1 'Barlow Condensed',system-ui,sans-serif;transform:skewX(-8deg)}
-#mfGate h1{margin:4px 0 0;font:800 28px/1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.06em}
-#mfGate p{margin:0;color:#83958a;font-size:14px}
-#mfGate input{width:100%;padding:14px;border-radius:12px;border:1px solid #1f2f27;background:#0d1511;color:#edf1e6;font:700 24px/1 'JetBrains Mono',ui-monospace,monospace;text-align:center;letter-spacing:.4em}
-#mfGate input:focus{outline:2px solid #b9f55c;outline-offset:2px}
-#mfGate button{width:100%;padding:13px;border:0;border-radius:12px;background:#b9f55c;color:#07110d;font:800 15px 'DM Sans',system-ui,sans-serif;cursor:pointer}
-#mfGate .err{color:#ff8a7a;font-size:13px;min-height:18px}
-#mfGate form.shake{animation:mfShake .35s}@keyframes mfShake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
-</style>
-<script>
-// Private-preview PIN screen. Keeps casual visitors and scanners out; not real security (the PIN is in this file).
-(function(){
- var PIN='123',KEY='mf_gate';
- try{if(window.self!==window.top||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return}catch(e){return}
- try{if(localStorage.getItem(KEY)==='ok')return}catch(e){}
- var root=document.documentElement;root.classList.add('mf-locked');
- function show(){
-  var d=document.createElement('div');d.id='mfGate';
-  d.innerHTML='<form autocomplete="off"><div class="mk">M</div><h1>MONEYFRONT</h1><p>Private preview. Enter the PIN to continue.</p><input type="password" inputmode="numeric" maxlength="12" aria-label="PIN" autofocus><button type="submit">Enter</button><div class="err" role="alert"></div></form>';
-  document.body.appendChild(d);var f=d.querySelector('form'),i=d.querySelector('input'),er=d.querySelector('.err');i.focus();
-  f.addEventListener('submit',function(e){e.preventDefault();
-   if(i.value===PIN){try{localStorage.setItem(KEY,'ok')}catch(_){}d.remove();root.classList.remove('mf-locked');window.dispatchEvent(new Event('resize'))}
-   else{er.textContent='Wrong PIN.';i.value='';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');i.focus()}});
- }
- if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
-})();
-</script>
 
 
 <meta charset="utf-8">
