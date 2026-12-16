@@ -122,6 +122,7 @@ body[data-v="2"] .wrow .btn{clip-path:none;border-radius:12px!important}
 body[data-v="2"] .pvbtn{clip-path:none;border:2px solid #c6ff3d;border-radius:18px!important;background:#111c33}body[data-v="2"] .pvbtn::before{display:none}body[data-v="2"] .pvbtn:hover{background:#16243f}body[data-v="2"] .pvbtn:focus-visible{outline:2px solid #fff;outline-offset:3px}
 body[data-v="2"] .pvgo{clip-path:none;border-radius:12px}body[data-v="2"] .pvico{border-radius:14px}body[data-v="2"] .pvways i{border-radius:999px}
 @media(min-width:821px){body[data-v="5"] .wrow{grid-template-columns:repeat(6,1fr)!important}}
+.pvout{align-self:center;margin:4px auto 0;display:block;background:none;border:1px solid #2b3a63;border-radius:10px;color:#c3cde6;font:600 12.5px "DM Sans",sans-serif;padding:8px 14px;cursor:pointer}.pvout:hover{border-color:#c6ff3d;color:#c6ff3d}
 @media(prefers-reduced-motion:reduce){.pvbtn{transition:none}.pvbtn:hover{transform:none}}
 #vpick{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:14px;background:#101a30;border:1px solid #2b3a63;border-radius:999px;padding:10px 18px;font:700 12px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#c6ff3d;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #vpick input{width:180px;accent-color:#c6ff3d}#vpick span{min-width:150px}
@@ -293,16 +294,35 @@ function showConnected() {
 // ---- Privy: the square button opens Privy's own log in / sign up window; the server checks Privy's signed token and gives a SolFront session ----
 let privyApp = '', privyUi = null;
 fetch('/api/auth/config').then(r => r.json()).then(c => { privyApp = c.privy || ''; }).catch(() => {});
-async function privyDone(access) {
-  status('Signing you in…');
-  try { let guest = ''; try { guest = localStorage.getItem('mf_acct') || ''; } catch (_) {}
-    const r = await fetch('/api/auth/privy', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, guest ? { Authorization: 'Bearer ' + guest } : {}), body: JSON.stringify({ accessToken: access }) });
-    const j = await r.json().catch(() => ({})); if (!r.ok || !j.token) throw new Error(j.error || 'refused');
-    try { localStorage.setItem('mf_acct', j.token); } catch (_) {}
-    status('Signed in as ' + (j.name || 'you') + '. Taking you to the lobby…'); setTimeout(() => { location.href = new URLSearchParams(location.search).get('next') === 'deposit' ? '/deposit' : '/lobby'; }, 700); }
-  catch (_) { status('Sign-in did not complete. Try again.'); $('privy').disabled = false; }
+// Why a Privy sign-in failed, in plain words, shown on the page and in the console (F12).
+const WHY = { key: 'the server could not read its Privy verification key (PRIVY_VERIFICATION_KEY)', ERR_JWS_SIGNATURE_VERIFICATION_FAILED: 'the server\'s Privy verification key does not match this Privy app', ERR_JWT_CLAIM_VALIDATION_FAILED: 'the server\'s PRIVY_APP_ID does not match the app that signed you in', ERR_JWT_EXPIRED: 'the Privy session expired, sign out and try again', ERR_JWS_INVALID: 'Privy sent a token the server could not read', ERR_JWT_INVALID: 'Privy sent a token the server could not read' };
+function privyFail(step, info) {
+  console.error('[SolFront sign-in] failed at: ' + step, info);
+  const why = info && (WHY[info.why] || info.detail || info.error || info.message) || '';
+  status('Sign-in did not complete (' + step + (why ? ': ' + why : '') + ').'); $('privy').disabled = false; privyOut(true);
 }
-const loadPrivyUi = () => privyUi || (privyUi = new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/privy.ui.js'; s.onload = () => res(window.MFPrivyUI.mount(privyApp, privyDone, () => { status('Sign-in did not complete. Try again.'); $('privy').disabled = false; })); s.onerror = () => rej(new Error('load')); document.head.appendChild(s); }).catch(e => { privyUi = null; throw e; }));
+// A way out of a half-finished Privy session: sign out of Privy so the next try starts clean.
+function privyOut(show) {
+  let b = $('pvout');
+  if (!show) { if (b) b.remove(); return; }
+  if (b) return;
+  b = document.createElement('button'); b.id = 'pvout'; b.type = 'button'; b.className = 'pvout'; b.textContent = 'Disconnect from Privy';
+  b.onclick = async () => { b.disabled = true; try { await (await loadPrivyUi()).logout(); } catch (e) { console.error('[SolFront sign-in] Privy sign-out failed', e); } ['mf_auth', 'mf_wallet', 'mf_wallet_name'].forEach(k => sessionStorage.removeItem(k)); const c = document.querySelector('.connected'); if (c) c.remove(); b.remove(); status('Disconnected. You can sign in again.'); };
+  $('status').after(b);
+}
+async function privyDone(access) {
+  status('Signing you in…'); console.log('[SolFront sign-in] Privy gave a token, asking the server to accept it');
+  let r, j = {};
+  try { let guest = ''; try { guest = localStorage.getItem('mf_acct') || ''; } catch (_) {}
+    r = await fetch('/api/auth/privy', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, guest ? { Authorization: 'Bearer ' + guest } : {}), body: JSON.stringify({ accessToken: access }) });
+    j = await r.json().catch(() => ({})); }
+  catch (e) { return privyFail('could not reach the server', e); }
+  if (!r.ok || !j.token) return privyFail('server refused it, HTTP ' + r.status, j);
+  try { localStorage.setItem('mf_acct', j.token); } catch (_) {}
+  privyOut(false); console.log('[SolFront sign-in] done');
+  status('Signed in as ' + (j.name || 'you') + '. Taking you to the lobby…'); setTimeout(() => { location.href = new URLSearchParams(location.search).get('next') === 'deposit' ? '/deposit' : '/lobby'; }, 700);
+}
+const loadPrivyUi = () => privyUi || (privyUi = new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/privy.ui.js'; s.onload = () => res(window.MFPrivyUI.mount(privyApp, privyDone, why => privyFail('Privy window', { message: String(why || 'closed') }))); s.onerror = () => rej(new Error('load')); document.head.appendChild(s); }).catch(e => { privyUi = null; throw e; }));
 $('privy').addEventListener('click', async () => {
   if (!privyApp) { status('Privy sign-in is not switched on yet. Connect a wallet below, or play as a guest.'); return; }
   $('privy').disabled = true; status('Opening Privy…');

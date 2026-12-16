@@ -65,7 +65,13 @@ function makeApi({ store, allowTestSol, privy, now = () => Date.now() }) {
   router.post('/auth/privy', async (req, res) => {
     if (!privy) return res.status(501).json({ error: 'Privy sign-in is not set up on this server.' });
     let sub;
-    try { sub = await privy.verify(String((req.body && req.body.accessToken) || '')); } catch (e) { return res.status(401).json({ error: 'That sign-in could not be verified.' }); }
+    try { sub = await privy.verify(String((req.body && req.body.accessToken) || '')); }
+    catch (e) {
+      // say which check failed (never the token or the key) so a bad setting can be found from the browser
+      const why = e && e.keyError ? 'key' : String((e && e.code) || 'unknown'), detail = String((e && e.message) || '').slice(0, 160);
+      console.error('[privy] sign-in refused:', why, detail);
+      return res.status(401).json({ error: 'That sign-in could not be verified.', why, detail });
+    }
     const ext = 'privy:' + sub;
     let acct = S.acctByExt.get(ext);
     if (!acct) {
@@ -200,13 +206,22 @@ function makeApi({ store, allowTestSol, privy, now = () => Date.now() }) {
 }
 
 // Privy access tokens are ES256 JWTs signed for your app. The verification key is public (Privy dashboard → your app → Settings).
+// Host dashboards often mangle a pasted key: quotes round it, "\n" written out, or every line break turned into a space.
+function cleanPem(v) {
+  let s = String(v).trim().replace(/^["']|["']$/g, '').replace(/\\n/g, '\n').replace(/\r/g, '');
+  const body = s.replace(/-----(BEGIN|END) PUBLIC KEY-----/g, '').replace(/\s+/g, '');
+  return '-----BEGIN PUBLIC KEY-----\n' + (body.match(/.{1,64}/g) || []).join('\n') + '\n-----END PUBLIC KEY-----\n';
+}
 function makePrivy(appId, verificationKeyPem) {
   if (!appId || !verificationKeyPem) return null;
   let key = null;
   return {
     async verify(token) {
       const jose = await import('jose');
-      if (!key) key = await jose.importSPKI(verificationKeyPem.replace(/\\n/g, '\n'), 'ES256');
+      if (!key) {
+        try { key = await jose.importSPKI(cleanPem(verificationKeyPem), 'ES256'); }
+        catch (e) { throw Object.assign(new Error('PRIVY_VERIFICATION_KEY could not be read as a public key: ' + (e && e.message)), { keyError: true }); }
+      }
       const { payload } = await jose.jwtVerify(token, key, { issuer: 'privy.io', audience: appId });
       if (!payload.sub) throw new Error('no subject');
       return String(payload.sub);
