@@ -53,6 +53,8 @@ h1 em{font-style:normal;color:var(--gold)}
 .connected button{background:none;border:0;color:var(--mut);font:600 12px 'DM Sans',sans-serif;cursor:pointer}
 footer{padding:14px 20px;color:var(--mut);font-size:12px;border-top:1px solid var(--bd);text-align:center}
 @media(max-width:460px){.panel{padding:28px 20px;border-radius:8px}}
+.pv{display:flex;flex-direction:column;gap:4px;margin:0 0 16px;padding:12px 14px;background:rgba(198,255,61,.07);border-left:3px solid #c6ff3d}.pv b{font:700 13px "Space Mono",monospace;letter-spacing:.12em;text-transform:uppercase;color:#c6ff3d}.pv span{font-size:13px;line-height:1.45;color:#c3cde6}
+#privy{background:#c6ff3d;color:#080d18;border-color:#c6ff3d;font-weight:700}#privy:hover{filter:brightness(1.08)}
 </style>
 <script src="/ops.js" defer></script></head>
 <body>
@@ -62,12 +64,13 @@ footer{padding:14px 20px;color:var(--mut);font-size:12px;border-top:1px solid va
 </header>
 <main>
 <div class="panel">
-<h1>Sign <em>in.</em></h1>
-<p class="sub">Sign in to keep your record, your bounty and your maps across matches.</p>
+<h1>Sign in or <em>sign up.</em></h1>
+<p class="sub">One step for new and returning players. Keep your record, your balance and your maps across matches.</p>
+<div class="pv"><b>Secured by Privy</b><span>Sign-in and account security are handled by Privy, used by wallets and apps across Solana. SolFront never sees a password or a seed phrase.</span></div>
 
 <button class="btn" id="privy" type="button">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
-Sign in with email
+Continue with email<small style="margin-left:auto;font-weight:400;opacity:.75">sign in or sign up</small>
 </button>
 <form id="emailBox" hidden style="display:none;flex-direction:column;gap:8px;margin-top:10px" novalidate>
  <label for="em" style="font-size:13px">Your email</label>
@@ -217,6 +220,9 @@ $('emGo').addEventListener('click', async () => { const v = $('em').value.trim()
 $('phantom').addEventListener('click', e => connect('phantom', 'Phantom', e.currentTarget));
 $('trust').addEventListener('click', e => connect('trust', 'Trust Wallet', e.currentTarget));
 ready = true; render(); showConnected();
+// wallet icons: the installed wallet supplies its own official icon. For wallets that are not installed, an official icon file
+// placed at /img/wallet-<name>.svg (from that wallet's brand kit) is used; otherwise the letter tile stays.
+document.querySelectorAll('[data-logo]').forEach(el => { const im = new Image(); im.alt = ''; im.onload = () => { if (!el.querySelector('img')) { el.textContent = ''; el.style.background = 'transparent'; im.style.cssText = 'width:100%;height:100%;border-radius:inherit'; el.appendChild(im); } }; im.src = '/img/wallet-' + el.dataset.logo + '.svg'; });
 try { window.dispatchEvent(new CustomEvent('wallet-standard:app-ready', { detail: { register: registerWallet } })); } catch (_) {}
 // Some extensions inject a moment after load.
 setTimeout(render, 600); setTimeout(render, 1500);
