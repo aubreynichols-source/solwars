@@ -8,7 +8,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sign in · Moneyfront</title>
+<title>Sign in · SolFront</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;900&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
@@ -57,8 +57,8 @@ footer{padding:14px 20px;color:var(--mut);font-size:12px;border-top:1px solid va
 <script src="/ops.js" defer></script></head>
 <body>
 <header>
-<span class="logo">M</span>
-<a class="brand" href="/">MONEYFRONT</a>
+<span class="logo">S</span>
+<a class="brand" href="/">SOLFRONT</a>
 </header>
 <main>
 <div class="panel">
@@ -69,6 +69,16 @@ footer{padding:14px 20px;color:var(--mut);font-size:12px;border-top:1px solid va
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 7L2 7"/></svg>
 Sign in with email
 </button>
+<form id="emailBox" hidden style="display:none;flex-direction:column;gap:8px;margin-top:10px" novalidate>
+ <label for="em" style="font-size:13px">Your email</label>
+ <input id="em" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" style="padding:12px;font:inherit;background:#101a30;color:inherit;border:1px solid #2b3a5c">
+ <button class="btn" id="emSend" type="submit">Email me a code</button>
+ <div id="codeRow" hidden style="display:none;flex-direction:column;gap:8px">
+  <label for="emCode" style="font-size:13px">6-digit code from the email</label>
+  <input id="emCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="padding:12px;font:inherit;letter-spacing:.3em;background:#101a30;color:inherit;border:1px solid #2b3a5c">
+  <button class="btn" id="emGo" type="button">Sign in</button>
+ </div>
+</form>
 
 <div class="divider">or connect a Solana wallet</div>
 
@@ -82,20 +92,16 @@ Sign in with email
 </button>
 <div id="others"></div>
 
-<p class="note">Connecting only shares your public address. Moneyfront never asks for your seed phrase, and no funds move in the prototype.</p>
+<p class="note">Email sign-in is handled by Privy. Connecting a wallet only shares your public address. SolFront never asks for your seed phrase.</p>
 
 <div id="status" role="status"></div>
 </div>
 </main>
-<footer>Moneyfront · Prototype · Play money only</footer>
+<footer>SolFront · Prototype · Play money only</footer>
 
 <script>
-const PRIVY_APP_ID = 'cmx6c3agf00w90glf4huql21l';
 const GAME_URL = '/game';
 
-document.getElementById('privy').addEventListener('click', () => {
-  document.getElementById('status').textContent = 'Privy sign-in is not wired up in this build yet.';
-});
 
 const $ = id => document.getElementById(id);
 const status = t => { $('status').textContent = t; };
@@ -187,7 +193,27 @@ function showConnected() {
   $('status').before(d);
 }
 
-$('privy').addEventListener('click', () => status('Email sign-in (Privy) is coming in the next build.'));
+// ---- email sign-in through Privy: a code is emailed, the server checks Privy's signed token, then gives a SolFront session ----
+let privyApp = '', privyReady = null;
+const show = (e, on, d) => { e.hidden = !on; e.style.display = on ? (d || 'flex') : 'none'; };
+const loadPrivy = () => privyReady || (privyReady = new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/privy.bundle.js'; s.onload = () => window.MFPrivy.start(privyApp).then(res, rej); s.onerror = () => rej(new Error('load')); document.head.appendChild(s); }).catch(e => { privyReady = null; throw e; }));
+fetch('/api/auth/config').then(r => r.json()).then(c => { privyApp = c.privy || ''; }).catch(() => {});
+$('privy').addEventListener('click', () => { if (!privyApp) { status('Email sign-in is not switched on yet. Connect a wallet below, or play as a guest.'); return; } show($('emailBox'), true); $('em').focus(); loadPrivy().catch(() => {}); });
+const emailOk = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+$('emailBox').addEventListener('submit', async e => { e.preventDefault(); const v = $('em').value.trim(); if (!emailOk(v)) { status('Enter your email address.'); return; }
+  $('emSend').disabled = true; status('Sending your code…');
+  try { await loadPrivy(); await window.MFPrivy.sendCode(v); show($('codeRow'), true); $('emCode').focus(); status('Code sent to ' + v + '. It can take a minute.'); }
+  catch (_) { status('We could not send the code. Check the address and try again.'); }
+  $('emSend').disabled = false; $('emSend').textContent = 'Send a new code'; });
+$('emGo').addEventListener('click', async () => { const v = $('em').value.trim(), c = $('emCode').value.trim(); if (!/^\d{6}$/.test(c)) { status('Enter the 6-digit code from the email.'); return; }
+  $('emGo').disabled = true; status('Signing you in…');
+  try { const access = await window.MFPrivy.login(v, c); if (!access) throw new Error('no token');
+    let guest = ''; try { guest = localStorage.getItem('mf_acct') || ''; } catch (_) {}
+    const r = await fetch('/api/auth/privy', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, guest ? { Authorization: 'Bearer ' + guest } : {}), body: JSON.stringify({ accessToken: access }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok || !j.token) throw new Error(j.error || 'refused');
+    try { localStorage.setItem('mf_acct', j.token); } catch (_) {}
+    status('Signed in as ' + (j.name || 'you') + '. Taking you to the lobby…'); setTimeout(() => { location.href = new URLSearchParams(location.search).get('next') === 'deposit' ? '/deposit' : '/lobby'; }, 700); }
+  catch (e) { status(/code|invalid|expired/i.test(String(e && e.message)) ? 'That code did not work. Check it or send a new one.' : 'Sign-in did not complete. Try again.'); $('emGo').disabled = false; } });
 $('phantom').addEventListener('click', e => connect('phantom', 'Phantom', e.currentTarget));
 $('trust').addEventListener('click', e => connect('trust', 'Trust Wallet', e.currentTarget));
 ready = true; render(); showConnected();

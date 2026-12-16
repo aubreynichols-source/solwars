@@ -1,5 +1,5 @@
 {
-  "name": "moneyfront",
+  "name": "solfront",
   "version": "0.3.0",
   "private": true,
   "scripts": {
@@ -11,7 +11,8 @@
     "check:cosmetics": "node tools/check-cosmetics.js",
     "test:api": "node tests/api.test.js",
     "test:security": "node tests/security-check.js",
-    "test:mp": "node tests/multiplayer-e2e.js"
+    "test:mp": "node tests/multiplayer-e2e.js",
+    "test:money": "node tests/money.test.js"
   },
   "dependencies": {
     "express": "^4.18.2",

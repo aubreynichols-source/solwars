@@ -10,3 +10,10 @@ dist-steam/
 steam/node_modules/
 steam/release/
 data/
+
+# real-SOL settings (RPC key, treasury address): never commit
+money.env
+
+# scratch files
+Claude outputs/
+package-lock.old-version.json

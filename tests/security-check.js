@@ -1,4 +1,4 @@
-// Tries to break or cheat a running Moneyfront server and lists what got through.
+// Tries to break or cheat a running SolFront server and lists what got through.
 //   node tests/security-check.js http://127.0.0.1:3000      (run it against a test server, never the live one: it creates accounts and rooms)
 const { io } = require('socket.io-client');
 const BASE = process.argv[2] || 'http://127.0.0.1:3100';
@@ -36,7 +36,7 @@ const cmd = (s, c) => new Promise(r => { const t = setTimeout(() => r('noack'), 
   // big body
   r = await fetch(BASE + '/api/maps', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + tok }, body: JSON.stringify({ data: 'x'.repeat(200000) }) }); rep('oversize body refused', r.status < 400, r.status);
   // map with script in name
-  const md = { format: 'moneyfront-map-1', w: 240, h: 150, data: 'AA', name: '<script>alert(1)</script>Map', author: '<img src=x onerror=alert(1)>' };
+  const md = { format: 'moneyfront-map-1', w: 240, h: 150, data: '1z'.repeat(1028) + '1k', name: '<script>alert(1)</script>Map', author: '<img src=x onerror=alert(1)>' };
   r = await api('/maps', { data: JSON.stringify(md) }, tok); rep('map upload', r.s !== 200, r.j);
   // concurrency: double collect / double buy
   const many = await Promise.all(Array.from({ length: 10 }, () => api('/hideout/collect', {}, tok)));

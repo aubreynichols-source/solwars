@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Moneyfront Deposit</title>
+<title>SolFront Deposit</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Chakra+Petch:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap">
 <style>
-/* Moneyfront site system: dark field, lime signal colour, condensed display type. */
+/* SolFront site system: dark field, lime signal colour, condensed display type. */
 :root{--bg:#0b1724;--bg2:#0e1d2e;--card:#11243a;--card2:#162c46;--bd:#23405e;--fg:#eef1e8;--mut:#93a7bb;--lime:#b9f55c;--ink:#07110d;--gold:#ffd34d;--red:#ff8a7a;--sea:#5fb3e8;--violet:#b49cff;
  --display:'Barlow Condensed',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -107,18 +107,41 @@ foot{display:block}
 .hist a{color:var(--sea);font:500 12px var(--mono);text-decoration:none}
 .trust{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:13.5px;color:var(--mut)}.trust b{color:var(--fg)}
 @media(max-width:560px){.wl{grid-template-columns:repeat(2,minmax(0,1fr))}.below{grid-template-columns:minmax(0,1fr)}.amt input{font-size:60px}}
+
+/* ---- MF theme v2 (15 Dec 2026): navy ground, lime signal, green-bracket header, Chakra Petch + Space Mono. One block, shared by every page. ---- */
+:root{--bg:#080d18;--bg2:#0c1424;--card:#101a30;--card2:#1a2440;--bd:#1f2a44;--fg:#e9eefc;--mut:#8fa0c6;--lime:#c6ff3d;--ink:#0b1220;--gold:#ffd24a;--display:'Chakra Petch','Barlow Condensed',system-ui,sans-serif;--body:'Chakra Petch','DM Sans',system-ui,sans-serif;--mono:'Space Mono','JetBrains Mono',ui-monospace,monospace}
+body{letter-spacing:.01em}
+.top{background:rgba(8,13,24,.96);backdrop-filter:none}
+.logo i{transform:none;background:none;color:var(--lime);outline:2px solid var(--lime);outline-offset:-2px;width:30px;height:28px;font-size:19px}
+.logo b{letter-spacing:.12em;font-size:19px}
+.nav{gap:2px}
+.nav a{padding:7px 4px;border-radius:0;color:#c3cde6;font:700 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:none}
+.nav a::before{content:'[ ';color:var(--lime);white-space:pre}.nav a::after{content:' ]';color:var(--lime);white-space:pre}
+.nav a:hover{color:#fff;background:none;text-decoration:underline;text-underline-offset:6px}
+.nav a.on{color:var(--ink);background:var(--lime);box-shadow:none}.nav a.on::before,.nav a.on::after{color:var(--ink)}
+.bal{border-radius:0;border-color:var(--lime);color:var(--lime);font-family:var(--mono)}.bal::before{border-radius:0;background:var(--lime);transform:rotate(45deg);width:7px;height:7px}
+.btn{border-radius:0;border:0;background:var(--card2);font:700 14px var(--display);letter-spacing:.07em;text-transform:uppercase;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);padding-left:20px;padding-right:20px}
+.btn:hover{background:#24304f}
+.btn.pri{background:var(--lime);color:var(--ink);box-shadow:none}.btn.pri:active{transform:none;box-shadow:none}
+.card,.tw,.sample,.pill,input,select,textarea{border-radius:0!important}
+.card{border-color:var(--bd)}
+h1,h2,h3{letter-spacing:.03em}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.num,.mono,.price{font-family:var(--mono)}
+.foot a{font-family:var(--mono);font-size:12px}
+@media(max-width:760px){.nav a{font-size:12px;padding:7px 2px}}
 </style><script src="/ops.js" defer></script></head>
 <body>
 <header class="top"><div class="top-in">
-<a class="logo" href="/"><i>M</i><b>MONEYFRONT</b></a>
-<nav class="nav" aria-label="Main"><a href="/lobby">Lobby</a><a href="/leaderboard">Leaderboard</a><a href="/create">Create</a><a href="/hideout">Hideout</a><a href="/profile" class=on>Profile</a></nav>
-<a class="bal" href="/profile" title="Your Moneyfront balance">0.00 SOL</a>
+<a class="logo" href="/"><i>S</i><b>SOLFRONT</b></a>
+<nav class="nav" aria-label="Main"><a href="/lobby">Lobby</a><a href="/leaderboard">Leaderboard</a><a href="/create">Create</a><a href="/hideout">Hideout</a><a href="/armory">Armory</a><a href="/profile" class=on>Profile</a></nav>
+<a class="bal" href="/profile" title="Your SolFront balance">0.00 SOL</a>
 </div></header>
 <main>
 <div class="dep">
  <p class="eyebrow" style="text-align:center">Deposit · <span id="net">Devnet test SOL</span></p>
  <h1>Fund your <em>war chest</em></h1>
- <p class="lede">Send SOL from your own wallet to your Moneyfront balance. Your wallet shows the exact amount before anything moves.</p>
+ <p class="lede">Send SOL from your own wallet to your SolFront balance. Your wallet shows the exact amount before anything moves.</p>
  <section class="card box" aria-label="Deposit">
   <div class="amt"><label class="lbl" for="amount">Amount</label>
    <div class="in"><input id="amount" inputmode="decimal" autocomplete="off" value="0.5" aria-describedby="err"><span class="unit">SOL</span></div>
@@ -132,31 +155,30 @@ foot{display:block}
     <button class="wb" data-w="backpack" type="button"><i style="background:#e33e3f">B</i>Backpack<small data-t="backpack">…</small></button>
    </div>
    <div class="who" id="on" hidden><span class="dot"></span><code id="addr"></code><span class="wbal" id="wbal">…</span><button id="chg" type="button">Change</button></div></div>
-  <div class="sum"><div><span>Network fee</span><b>≈ 0.000005 SOL</b></div><div><span>Moneyfront fee</span><b>0</b></div><div class="tot"><span>Added to your balance</span><b id="get">0.5 SOL</b></div></div>
+  <div class="sum"><div><span>Network fee</span><b>≈ 0.000005 SOL</b></div><div><span>SolFront fee</span><b>0</b></div><div class="tot"><span>Added to your balance</span><b id="get">0.5 SOL</b></div></div>
   <div class="cta"><button class="btn pri go" id="go" type="button" disabled>Choose a wallet</button>
    <div class="status" id="status" role="status" aria-live="polite"></div>
-   <p class="lock" id="lock" hidden>Deposits switch on when the Moneyfront treasury address is set. Nothing can be sent yet.</p></div>
+   <p class="lock" id="lock" hidden>Deposits switch on when the SolFront treasury address is set. Nothing can be sent yet.</p></div>
  </section>
  <div class="below">
   <section class="card"><p class="lbl">Recent deposits</p><ul class="hist" id="hist"><li class="mut">None yet</li></ul></section>
-  <section class="card"><p class="lbl">Safe by design</p><ul class="trust"><li><b>Your keys stay yours.</b> We never ask for a seed phrase.</li><li><b>One plain transfer</b>, visible on the Solana explorer.</li><li><b>No deposit fee.</b> Only the tiny network fee.</li></ul></section>
+  <section class="card"><p class="lbl">Safe by design</p><ul class="trust"><li><b>Your keys stay yours.</b> We never ask for a seed phrase.</li><li><b>Checked on chain.</b> Your balance only changes once the network has finalised the transfer.</li><li><b>One plain transfer</b>, visible on the Solana explorer.</li><li><b>No deposit fee.</b> Only the tiny network fee.</li></ul></section>
  </div>
 </div>
 </main>
-<footer class="foot"><div class="foot-in"><div><a href="/terms">Terms</a><a href="/terms#fair">Fair play</a><a href="/terms#faq">FAQ</a><a href="/math">Game math</a><a href="/settings">Settings</a></div><div>Moneyfront prototype · devnet only · not yet accepting real funds</div></div></footer>
+<footer class="foot"><div class="foot-in"><div><a href="/terms">Terms</a><a href="/terms#fair">Fair play</a><a href="/terms#faq">FAQ</a><a href="/math">Game math</a><a href="/settings">Settings</a></div><div>SolFront prototype · devnet only · not yet accepting real funds</div></div></footer>
 <script src="https://unpkg.com/@solana/web3.js@1.95.3/lib/index.iife.min.js" integrity="sha384-xo1g+ODR6i1cxIVZeALc/apXFHeaJHO1j1whMO3dhtdBChWeaihnDs7UnXs9ch78" crossorigin="anonymous"></script>
+<script src="/money.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'k':String(Math.round(n));
 const sol=n=>(Math.round(n*1000)/1000).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3})+' SOL';
-try{const b=parseFloat(localStorage.getItem('mf_bal'));if(b>=0)document.querySelector('.bal').textContent=sol(b)}catch(_){}
-
-// ---- Config: set before going live ----
-const CLUSTER='devnet',RPC_URL='https://api.devnet.solana.com',TREASURY='',MIN_SOL=0.05,FEE_RESERVE=0.001;
+// ---- Config comes from the server (/api/money/config); nothing here is switched on until the owner turns it on ----
+let CLUSTER='devnet',TREASURY='',MIN_SOL=0.05,MONEY_ON=false,linked=false;const FEE_RESERVE=0.001;
 const W3=window.solanaWeb3,isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const explorer=sig=>'https://explorer.solana.com/tx/'+sig+(CLUSTER==='mainnet-beta'?'':'?cluster='+CLUSTER);
 let provider=null,walletName='',addr=null,walletSol=null,busy=false;
-$('#net').textContent=CLUSTER==='mainnet-beta'?'Mainnet':'Devnet test SOL';
+const netText=()=>{$('#net').textContent=CLUSTER==='mainnet-beta'?'Mainnet':'Devnet test SOL'};netText();
 const providers={
  phantom:()=>(window.phantom&&window.phantom.solana&&window.phantom.solana.isPhantom)?window.phantom.solana:null,
  trust:()=>(window.trustwallet&&window.trustwallet.solana)||(window.trustWallet&&window.trustWallet.solana)||(window.solana&&(window.solana.isTrust||window.solana.isTrustWallet)?window.solana:null),
@@ -178,34 +200,44 @@ function update(){const a=amount(),e=validate(),g=$('#go');
  $('#get').textContent=a>0?a+' SOL':'–';$('#err').textContent=$('#amount').value?e:'';
  $$('.chip').forEach(c=>c.classList.toggle('on',c.dataset.v!=='max'&&parseFloat(c.dataset.v)===a));
  $('#lock').hidden=!!TREASURY;
- if(!addr){g.disabled=true;g.textContent='Choose a wallet'}else if(!TREASURY){g.disabled=true;g.textContent='Deposits switch on at launch'}else if(!W3){g.disabled=true;g.textContent='Solana library missing'}else if(e){g.disabled=true;g.textContent='Deposit'}else{g.disabled=busy;g.textContent=busy?'Waiting for wallet…':'Deposit '+a+' SOL'}
+ if(!addr){g.disabled=true;g.textContent='Choose a wallet'}else if(!TREASURY){g.disabled=true;g.textContent='Deposits switch on at launch'}else if(!linked){g.disabled=true;g.textContent='Checking your wallet…'}else if(!W3){g.disabled=true;g.textContent='Solana library missing'}else if(e){g.disabled=true;g.textContent='Deposit'}else{g.disabled=busy;g.textContent=busy?'Waiting for wallet…':'Deposit '+a+' SOL'}
  const w=$('#amount');w.style.width=Math.max(2,String(w.value).length+.5)+'ch'}
 async function connect(k){const p=providers[k]();
  if(!p){if(isMobile&&deep[k]){location.href=deep[k](location.href);return}status(names[k]+' isn’t installed in this browser.','bad');return}
  try{status('Approve the connection in '+names[k]+'…');const r=await p.connect(),key=(r&&r.publicKey)||p.publicKey;provider=p;walletName=names[k];addr=key.toString();
   try{sessionStorage.setItem('mf_wallet',addr);sessionStorage.setItem('mf_wallet_name',walletName)}catch(_){}
-  $('#pick').hidden=true;$('#on').hidden=false;$('#addr').textContent=walletName+' · '+short(addr);status('');balance();hist();update()}
+  $('#pick').hidden=true;$('#on').hidden=false;$('#addr').textContent=walletName+' · '+short(addr);status('');linked=false;update();
+  if(MONEY_ON){status('Confirm this is your wallet: sign the short message in '+walletName+'. It is free and sends nothing.');const e0=await MFM.ensure()||await MFM.link(p,addr);if(e0){status(e0,'bad');return}linked=true;status('')}
+  balance();hist();update();retryPending()}
  catch(e){status(/reject|denied|cancel/i.test(String(e&&e.message))?'Connection declined.':'Couldn’t connect: '+(e&&e.message||e),'bad')}}
-const conn=()=>new W3.Connection(RPC_URL,'confirmed');
-async function balance(){if(!addr)return;$('#wbal').textContent='…';try{if(!W3)throw 0;walletSol=(await conn().getBalance(new W3.PublicKey(addr)))/W3.LAMPORTS_PER_SOL;$('#wbal').textContent=walletSol.toFixed(3)+' SOL'}catch(_){walletSol=null;$('#wbal').textContent='balance unavailable'}update()}
+async function balance(){if(!addr)return;$('#wbal').textContent='…';try{if(!linked)throw 0;const r=await MFM.money('/chain');if(r.s!==200||r.j.walletLamports==null)throw 0;walletSol=+MFM.sol(r.j.walletLamports);$('#wbal').textContent=walletSol.toFixed(3)+' SOL'}catch(_){walletSol=null;$('#wbal').textContent='balance unavailable'}update()}
 const hk=()=>'mf_deposits_'+(addr||'');
 const load=()=>{try{return JSON.parse(localStorage.getItem(hk())||'[]')}catch(_){return[]}};
 const save=h=>{try{localStorage.setItem(hk(),JSON.stringify(h.slice(0,20)))}catch(_){}};
 function hist(){const h=load(),ul=$('#hist');if(!h.length){ul.innerHTML='<li class="mut">None yet</li>';return}ul.innerHTML='';
  for(const d of h){const li=document.createElement('li'),a=document.createElement('a');a.href=explorer(d.sig);a.target='_blank';a.rel='noopener';a.textContent=short(d.sig);
   const l=document.createElement('span');l.textContent=d.sol+' SOL ';l.appendChild(a);const r=document.createElement('span');r.className='pill '+(d.state==='ok'?'ok':d.state==='bad'?'bad':'warn');r.textContent=d.state==='ok'?'Confirmed':d.state==='bad'?'Failed':'Pending';li.append(l,r);ul.appendChild(li)}}
-async function deposit(){if(validate()||!TREASURY||!provider||busy||!W3)return;const s=amount(),lam=Math.round(s*W3.LAMPORTS_PER_SOL);busy=true;update();let sig=null;
- try{status('Preparing the transfer…');const c=conn(),{blockhash,lastValidBlockHeight}=await c.getLatestBlockhash(),from=new W3.PublicKey(addr);
-  const tx=new W3.Transaction({feePayer:from,blockhash,lastValidBlockHeight}).add(W3.SystemProgram.transfer({fromPubkey:from,toPubkey:new W3.PublicKey(TREASURY),lamports:lam}));
+async function credit(sig){ // the server counts a deposit once the network calls it final, usually well under a minute
+ for(let k=0;k<40;k++){const r=await MFM.money('/deposit',{signature:sig});if(r.s===200)return{ok:true,j:r.j};if(r.s===400&&!/not final/.test(r.j.r||''))return{ok:false,r:r.j.r};await new Promise(z=>setTimeout(z,window.MF_POLL_MS||3000))}
+ return{ok:false,r:'',slow:true}}
+function mark(sig,state){const h=load(),d=h.find(x=>x.sig===sig);if(d){d.state=state;save(h);hist()}}
+async function deposit(){if(validate()||!TREASURY||!provider||busy||!W3||!linked)return;const lamBig=MFM.toLam($('#amount').value);if(lamBig===null)return;const s=amount();busy=true;update();let sig=null;
+ try{status('Preparing the transfer…');const c=await MFM.money('/chain');if(c.s!==200)throw new Error(MFM.msg(c));const from=new W3.PublicKey(addr);
+  const tx=new W3.Transaction({feePayer:from,blockhash:c.j.blockhash,lastValidBlockHeight:c.j.lastValidBlockHeight}).add(W3.SystemProgram.transfer({fromPubkey:from,toPubkey:new W3.PublicKey(TREASURY),lamports:lamBig}));
   status('Approve '+s+' SOL in '+walletName+'…');const r=await provider.signAndSendTransaction(tx);sig=r.signature||r;
-  const h=load();h.unshift({sig,sol:s,t:Date.now(),state:'pend'});save(h);hist();status('Sent. Waiting for confirmation…');
-  const res=await c.confirmTransaction({signature:sig,blockhash,lastValidBlockHeight},'confirmed'),ok=!res.value.err;
-  const h2=load(),d=h2.find(x=>x.sig===sig);if(d)d.state=ok?'ok':'bad';save(h2);hist();
-  status(ok?'Deposit confirmed. <a href="'+explorer(sig)+'" target="_blank" rel="noopener">View on explorer</a>':'The network rejected the transfer. Only the fee was spent.',ok?'ok':'bad',ok);balance()}
- catch(e){const m=String(e&&e.message||e);status(/reject|denied|cancel/i.test(m)?'You declined in your wallet. Nothing was sent.':sig?'Sent, but confirmation timed out. Check the explorer before trying again.':'Couldn’t send: '+m,'bad')}
+  const h=load();h.unshift({sig,sol:s,t:Date.now(),state:'pend'});save(h);hist();status('Sent. Waiting for the network to finalise it…');
+  const res=await credit(sig);
+  if(res.ok){mark(sig,'ok');status('Deposit added to your balance. <a href="'+explorer(sig)+'" target="_blank" rel="noopener">View on explorer</a>','ok',true);MFM.chip()}
+  else if(res.slow){status('Sent, but the network is slow to finalise it. Your SOL is safe: reload this page in a minute and it will be added.','bad')}
+  else{mark(sig,'bad');status(res.r||'That transfer could not be added.','bad')}
+  balance()}
+ catch(e){const m=String(e&&e.message||e);status(/reject|denied|cancel/i.test(m)?'You declined in your wallet. Nothing was sent.':sig?'Sent, but SolFront could not be reached. Your SOL is safe: reload this page and it will be added.':'Couldn’t send: '+m,'bad')}
  finally{busy=false;update()}}
+// deposits this browser sent but the server has not counted yet (closed tab, slow network): try them again
+async function retryPending(){if(!MONEY_ON||!linked)return;for(const d of load().filter(x=>x.state==='pend')){const r=await MFM.money('/deposit',{signature:d.sig});if(r.s===200||/already counted/.test(r.j.r||''))mark(d.sig,'ok');else if(r.s===400&&!/not final/.test(r.j.r||''))mark(d.sig,'bad')}MFM.chip()}
+(async()=>{const r=await MFM.money('/config');if(r.s===200){CLUSTER=r.j.cluster;TREASURY=r.j.on?r.j.treasury:'';MONEY_ON=!!r.j.on;MIN_SOL=+MFM.sol(r.j.minDeposit);netText();update();if(MONEY_ON){await MFM.ensure();MFM.chip()}}})();
 $$('.wb').forEach(b=>b.addEventListener('click',()=>connect(b.dataset.w)));
-$('#chg').addEventListener('click',async()=>{try{provider&&provider.disconnect&&await provider.disconnect()}catch(_){}provider=null;addr=null;walletSol=null;$('#pick').hidden=false;$('#on').hidden=true;hist();update()});
+$('#chg').addEventListener('click',async()=>{try{provider&&provider.disconnect&&await provider.disconnect()}catch(_){}provider=null;addr=null;walletSol=null;$('#pick').hidden=false;$('#on').hidden=true;linked=false;hist();update()});
 $$('.chip').forEach(c=>c.addEventListener('click',()=>{$('#amount').value=c.dataset.v==='max'?(walletSol!==null?Math.max(0,Math.floor((walletSol-FEE_RESERVE)*1e4)/1e4):''):c.dataset.v;update()}));
 $('#amount').addEventListener('input',update);$('#go').addEventListener('click',deposit);
 if(!W3)status('The Solana library didn’t load. Check your connection and reload.','bad');

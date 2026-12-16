@@ -3,7 +3,7 @@
 const vm = require('vm'), fs = require('fs'), path = require('path');
 const SRC = fs.readFileSync(path.join(__dirname, '..', 'tools', 'pages', 'skins.js'), 'utf8');
 const EXPORTS = ['SKINS', 'SKIN_CATS', 'PASS', 'BUNDLES', 'FARM', 'BOOST', 'CR_PER_SOL', 'crGet', 'crSet', 'balGet', 'balSet', 'xpGet', 'passLevel', 'passPremium',
-  'isOwned', 'itemOf', 'priceOf', 'crPrice', 'crCost', 'buy', 'farmLoad', 'farmSave', 'farmPending', 'farmCollect', 'farmUpgrade', 'farmBoost', 'matchCredits', 'skinLoad', 'colorLoad', 'skinSave', 'lsGet', 'lsSet'];
+  'isOwned', 'itemOf', 'priceOf', 'crPrice', 'crCost', 'buy', 'farmLoad', 'farmSave', 'farmPending', 'farmCollect', 'farmUpgrade', 'farmBoost', 'matchCredits', 'matchLoot', 'reconStart', 'reconClaim', 'gpuBuy', 'GPUS', 'RIG', 'RECON', 'skinLoad', 'colorLoad', 'skinSave', 'lsGet', 'lsSet'];
 function makeEdition(edition) {
   let store = {};
   const ls = { getItem: k => (Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };

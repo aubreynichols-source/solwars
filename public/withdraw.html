@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Moneyfront Withdraw</title>
+<title>SolFront Withdraw</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Chakra+Petch:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap">
 <style>
-/* Moneyfront site system: dark field, lime signal colour, condensed display type. */
+/* SolFront site system: dark field, lime signal colour, condensed display type. */
 :root{--bg:#0b1724;--bg2:#0e1d2e;--card:#11243a;--card2:#162c46;--bd:#23405e;--fg:#eef1e8;--mut:#93a7bb;--lime:#b9f55c;--ink:#07110d;--gold:#ffd34d;--red:#ff8a7a;--sea:#5fb3e8;--violet:#b49cff;
  --display:'Barlow Condensed',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -83,56 +83,87 @@ foot{display:block}
 .go{width:100%;margin-top:16px;padding:15px;font:800 19px var(--display);letter-spacing:.06em;text-transform:uppercase}
 ol.how{margin:0;padding-left:18px;color:var(--mut);font-size:14px}ol.how li+li{margin-top:8px}ol.how b{color:var(--fg)}
 @media(max-width:820px){.wd{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- MF theme v2 (15 Dec 2026): navy ground, lime signal, green-bracket header, Chakra Petch + Space Mono. One block, shared by every page. ---- */
+:root{--bg:#080d18;--bg2:#0c1424;--card:#101a30;--card2:#1a2440;--bd:#1f2a44;--fg:#e9eefc;--mut:#8fa0c6;--lime:#c6ff3d;--ink:#0b1220;--gold:#ffd24a;--display:'Chakra Petch','Barlow Condensed',system-ui,sans-serif;--body:'Chakra Petch','DM Sans',system-ui,sans-serif;--mono:'Space Mono','JetBrains Mono',ui-monospace,monospace}
+body{letter-spacing:.01em}
+.top{background:rgba(8,13,24,.96);backdrop-filter:none}
+.logo i{transform:none;background:none;color:var(--lime);outline:2px solid var(--lime);outline-offset:-2px;width:30px;height:28px;font-size:19px}
+.logo b{letter-spacing:.12em;font-size:19px}
+.nav{gap:2px}
+.nav a{padding:7px 4px;border-radius:0;color:#c3cde6;font:700 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:none}
+.nav a::before{content:'[ ';color:var(--lime);white-space:pre}.nav a::after{content:' ]';color:var(--lime);white-space:pre}
+.nav a:hover{color:#fff;background:none;text-decoration:underline;text-underline-offset:6px}
+.nav a.on{color:var(--ink);background:var(--lime);box-shadow:none}.nav a.on::before,.nav a.on::after{color:var(--ink)}
+.bal{border-radius:0;border-color:var(--lime);color:var(--lime);font-family:var(--mono)}.bal::before{border-radius:0;background:var(--lime);transform:rotate(45deg);width:7px;height:7px}
+.btn{border-radius:0;border:0;background:var(--card2);font:700 14px var(--display);letter-spacing:.07em;text-transform:uppercase;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);padding-left:20px;padding-right:20px}
+.btn:hover{background:#24304f}
+.btn.pri{background:var(--lime);color:var(--ink);box-shadow:none}.btn.pri:active{transform:none;box-shadow:none}
+.card,.tw,.sample,.pill,input,select,textarea{border-radius:0!important}
+.card{border-color:var(--bd)}
+h1,h2,h3{letter-spacing:.03em}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.num,.mono,.price{font-family:var(--mono)}
+.foot a{font-family:var(--mono);font-size:12px}
+@media(max-width:760px){.nav a{font-size:12px;padding:7px 2px}}
 </style><script src="/ops.js" defer></script></head>
 <body>
 <header class="top"><div class="top-in">
-<a class="logo" href="/"><i>M</i><b>MONEYFRONT</b></a>
-<nav class="nav" aria-label="Main"><a href="/lobby">Lobby</a><a href="/leaderboard">Leaderboard</a><a href="/create">Create</a><a href="/hideout">Hideout</a><a href="/profile" class=on>Profile</a></nav>
-<a class="bal" href="/profile" title="Your Moneyfront balance">0.00 SOL</a>
+<a class="logo" href="/"><i>S</i><b>SOLFRONT</b></a>
+<nav class="nav" aria-label="Main"><a href="/lobby">Lobby</a><a href="/leaderboard">Leaderboard</a><a href="/create">Create</a><a href="/hideout">Hideout</a><a href="/armory">Armory</a><a href="/profile" class=on>Profile</a></nav>
+<a class="bal" href="/profile" title="Your SolFront balance">0.00 SOL</a>
 </div></header>
 <main>
-<div class="head"><div><h1>Cash <em>out</em></h1><p class="lede">Send SOL from your Moneyfront balance back to your own wallet. Bounties you've won are withdrawable as soon as a match ends.</p></div></div>
+<div class="head"><div><h1>Cash <em>out</em></h1><p class="lede">Send SOL from your SolFront balance back to your own wallet. Bounties you've won are withdrawable as soon as a match ends.</p></div></div>
 <div class="wd">
 <section class="card" aria-label="Withdraw">
- <div class="step"><p class="lbl" style="display:flex;justify-content:space-between"><label for="amt">1 · Amount</label><span class="mono" style="letter-spacing:0;text-transform:none">Available: <b id="avail">1.900</b> SOL <small class="mut">(sample)</small></span></p>
+ <div class="step"><p class="lbl" style="display:flex;justify-content:space-between"><label for="amt">1 · Amount</label><span class="mono" style="letter-spacing:0;text-transform:none">Available: <b id="avail">–</b> SOL</span></p>
   <div class="amt"><input id="amt" inputmode="decimal" value="1" autocomplete="off" aria-describedby="err"><b>SOL</b></div>
   <div class="chips"><button type="button" data-f=".25">25%</button><button type="button" data-f=".5">50%</button><button type="button" data-f="1">All</button></div>
   <div class="err" id="err" role="alert"></div></div>
  <div class="step"><p class="lbl"><label for="to">2 · Send to</label></p>
-  <input type="text" id="to" class="mono" placeholder="Your Solana wallet address" autocomplete="off" spellcheck="false">
-  <p class="mut" style="font-size:12.5px;margin:6px 0 0">Defaults to the wallet you signed in with. Double-check it: transfers can't be reversed.</p></div>
+  <input type="text" id="to" class="mono" placeholder="Link a wallet on the Deposit page first" autocomplete="off" spellcheck="false" readonly>
+  <p class="mut" style="font-size:12.5px;margin:6px 0 0">Withdrawals only go to the wallet you linked and proved you own. To change it, link a different wallet on the Deposit page.</p></div>
  <div class="step"><p class="lbl">3 · Review</p>
   <div class="card" style="background:var(--bg2);padding:4px 16px">
    <div class="row"><span>Withdraw</span><b id="rA">1 SOL</b></div>
-   <div class="row"><span>Moneyfront fee</span><b>0</b></div>
-   <div class="row"><span>Network fee (paid by Moneyfront)</span><b>≈ 0.000005 SOL</b></div>
+   <div class="row"><span>SolFront fee</span><b>0</b></div>
+   <div class="row"><span>Network fee (paid by SolFront)</span><b>≈ 0.000005 SOL</b></div>
+   <div class="row"><span>When</span><b>Reviewed and paid by hand, usually within a day</b></div>
    <div class="row"><span>To</span><b id="rT">–</b></div>
    <div class="row"><span>You receive</span><b id="rR" style="color:var(--lime)">1 SOL</b></div>
   </div>
   <button class="btn pri go" id="go" type="button" disabled>Withdrawals open at launch</button>
-  <div class="lock">Withdrawals are paid by the Moneyfront server once accounts go live. Nothing can be sent from this page yet.</div></div>
+  <div class="status" id="status" role="status" aria-live="polite" style="margin-top:10px"></div><div class="lock" id="lock">Withdrawals are switched off right now. Nothing can be sent from this page yet.</div></div>
 </section>
 <aside class="grid">
  <section class="card"><p class="lbl">How withdrawals work</p><ol class="how"><li><b>Only to a wallet you control.</b> New addresses need a signed message from that wallet.</li><li><b>Locked funds stay put.</b> SOL in a running match unlocks when the match ends.</li><li><b>Usually under a minute.</b> One Solana transfer, visible on the explorer.</li></ol></section>
- <section class="card"><p class="lbl">Recent withdrawals</p><p class="mut" style="margin:0">None yet.</p></section>
+ <section class="card"><p class="lbl">Recent withdrawals</p><div id="wlist"><p class="mut" style="margin:0">None yet.</p></div></section>
 </aside></div>
 </main>
-<footer class="foot"><div class="foot-in"><div><a href="/terms">Terms</a><a href="/terms#fair">Fair play</a><a href="/terms#faq">FAQ</a><a href="/math">Game math</a><a href="/settings">Settings</a></div><div>Moneyfront prototype · devnet only · not yet accepting real funds</div></div></footer>
+<footer class="foot"><div class="foot-in"><div><a href="/terms">Terms</a><a href="/terms#fair">Fair play</a><a href="/terms#faq">FAQ</a><a href="/math">Game math</a><a href="/settings">Settings</a></div><div>SolFront prototype · devnet only · not yet accepting real funds</div></div></footer>
 
+<script src="/money.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'k':String(Math.round(n));
 const sol=n=>(Math.round(n*1000)/1000).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3})+' SOL';
-try{const b=parseFloat(localStorage.getItem('mf_bal'));if(b>=0)document.querySelector('.bal').textContent=sol(b)}catch(_){}
 
-const AV=1.9;
-const b58=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-try{const w=sessionStorage.getItem('mf_wallet');if(w)$('#to').value=w}catch(_){}
-function up(){const a=parseFloat(String($('#amt').value).replace(',','.')),t=$('#to').value.trim();let e='';
- if(!(a>0))e='Enter an amount in SOL.';else if(a<.01)e='The minimum withdrawal is 0.01 SOL.';else if(a>AV)e='You have '+AV+' SOL available.';else if(t&&!b58.test(t))e='That doesn’t look like a Solana address.';
- $('#err').textContent=$('#amt').value?e:'';$('#rA').textContent=a>0?a+' SOL':'–';$('#rR').textContent=a>0?a+' SOL':'–';$('#rT').textContent=t&&b58.test(t)?t.slice(0,4)+'…'+t.slice(-4):'–'}
-$$('.chips button').forEach(b=>b.addEventListener('click',()=>{$('#amt').value=+(AV*+b.dataset.f).toFixed(3);up()}));
-$('#amt').addEventListener('input',up);$('#to').addEventListener('input',up);up();
+let AV=0n,ON=false,MINW=10000000n,busy=false,wallet='';
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function say(t,k){const e=$('#status');e.textContent=t;e.className='status'+(k?' '+k:'')}
+function up(){const a=MFM.toLam($('#amt').value);let e='';
+ if(a===null||a<=0n)e='Enter an amount in SOL.';else if(a<MINW)e='The minimum withdrawal is '+MFM.sol(MINW)+' SOL.';else if(a>AV)e='You have '+MFM.sol(AV)+' SOL available.';
+ $('#err').textContent=$('#amt').value?e:'';const t=a&&a>0n?MFM.sol(a)+' SOL':'–';$('#rA').textContent=t;$('#rR').textContent=t;$('#rT').textContent=wallet?wallet.slice(0,4)+'…'+wallet.slice(-4):'–';
+ const g=$('#go');if(!ON){g.disabled=true;g.textContent='Withdrawals are switched off'}else if(!wallet){g.disabled=true;g.textContent='Link a wallet first'}else{g.disabled=!!e||busy;g.textContent=busy?'Sending request…':e?'Withdraw':'Request '+MFM.sol(a)+' SOL'}}
+const ST={pending:['Waiting','warn'],paid:['Paid','ok'],rejected:['Returned to balance','bad']};
+async function load(){const r=await MFM.chip();if(r.s!==200)return;AV=BigInt(r.j.lamports);wallet=r.j.wallet||'';$('#avail').textContent=MFM.sol(AV);$('#to').value=wallet;
+ const L=r.j.withdrawals||[];$('#wlist').innerHTML=L.length?'<ul class="hist" style="list-style:none;margin:0;padding:0">'+L.map(w=>'<li style="display:flex;justify-content:space-between;gap:10px;padding:6px 0"><span>'+esc(MFM.sol(w.lamports))+' SOL <small class="mut">'+new Date(w.at).toLocaleDateString()+'</small>'+(w.note?'<br><small class="mut">'+esc(w.note)+'</small>':'')+'</span><span class="pill '+(ST[w.status]||ST.pending)[1]+'">'+(ST[w.status]||ST.pending)[0]+'</span></li>').join('')+'</ul>':'<p class="mut" style="margin:0">None yet.</p>';up()}
+$$('.chips button').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f;const v=f==='1'?AV:f==='.5'?AV/2n:AV/4n;$('#amt').value=MFM.sol(v);up()}));
+$('#amt').addEventListener('input',up);
+$('#go').addEventListener('click',async()=>{const a=MFM.toLam($('#amt').value);if(busy||a===null||a<=0n)return;busy=true;up();say('');const r=await MFM.money('/withdraw',{lamports:a.toString()});busy=false;
+ if(r.s===200){say('Request sent. '+MFM.sol(a)+' SOL will arrive in your linked wallet once it is paid.','ok');$('#amt').value=''}else say(MFM.msg(r),'bad');await load()});
+(async()=>{const c=await MFM.money('/config');ON=c.s===200&&!!c.j.on;if(ON){MINW=BigInt(c.j.minWithdraw);$('#lock').textContent='New deposits can be withdrawn after '+c.j.holdMinutes+' minutes. Daily limit: '+MFM.sol(c.j.dayWithdraw)+' SOL.';const e=await MFM.ensure();if(e)say(e,'bad');else await load()}up()})();
 
 try{const on=document.querySelector('.nav a.on');if(on&&innerWidth<=760){const n=document.querySelector('.nav');n.scrollLeft=Math.max(0,on.offsetLeft-n.clientWidth/2+on.offsetWidth/2)}}catch(_){}
 </script>

@@ -23,6 +23,7 @@ function openStore(file) {
       data TEXT NOT NULL, created INTEGER NOT NULL, updated INTEGER NOT NULL);
     CREATE INDEX IF NOT EXISTS maps_acct ON maps(account);
   `);
+  try { db.exec('ALTER TABLE maps ADD COLUMN note TEXT'); } catch (_) {}   // why a map was rejected
   const q = sql => db.prepare(sql);
   const S = {
     acctById: q('SELECT * FROM accounts WHERE id = ?'),
@@ -42,7 +43,7 @@ function openStore(file) {
     matchRecent: q('SELECT id, code, ended, rec FROM matches ORDER BY ended DESC LIMIT 30'),
     award: q('INSERT OR IGNORE INTO awards (match, account) VALUES (?, ?)'),
     mapPut: q('INSERT OR REPLACE INTO maps (id, account, name, status, data, created, updated) VALUES (?, ?, ?, ?, ?, COALESCE((SELECT created FROM maps WHERE id = ?), ?), ?)'),
-    mapsMine: q('SELECT id, name, status, created, updated FROM maps WHERE account = ? ORDER BY updated DESC'),
+    mapsMine: q('SELECT id, name, status, note, created, updated FROM maps WHERE account = ? ORDER BY updated DESC'),
     mapCount: q('SELECT COUNT(*) AS n FROM maps WHERE account = ?'),
     mapGet: q('SELECT * FROM maps WHERE id = ?'),
   };

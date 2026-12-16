@@ -1,10 +1,10 @@
-# Shared shell for Moneyfront site pages. Each page is self-contained HTML (artifact-safe).
+# Shared shell for SolFront site pages. Each page is self-contained HTML (artifact-safe).
 OUT = '/mnt/user-data/outputs/'
 
-NAV = [('Lobby', '/lobby'), ('Leaderboard', '/leaderboard'), ('Create', '/create'), ('Hideout', '/hideout'), ('Profile', '/profile')]
+NAV = [('Lobby', '/lobby'), ('Leaderboard', '/leaderboard'), ('Create', '/create'), ('Hideout', '/hideout'), ('Armory', '/armory'), ('Profile', '/profile')]
 
 CSS = r"""
-/* Moneyfront site system: dark field, lime signal colour, condensed display type. */
+/* SolFront site system: dark field, lime signal colour, condensed display type. */
 :root{--bg:#0b1724;--bg2:#0e1d2e;--card:#11243a;--card2:#162c46;--bd:#23405e;--fg:#eef1e8;--mut:#93a7bb;--lime:#b9f55c;--ink:#07110d;--gold:#ffd34d;--red:#ff8a7a;--sea:#5fb3e8;--violet:#b49cff;
  --display:'Barlow Condensed',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -71,6 +71,33 @@ GATE_ON = False
 GATE = open(__import__('os').path.join(__import__('os').path.dirname(__file__),'gate.html')).read() if GATE_ON else '<meta name="robots" content="noindex,nofollow">'
 FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">'
 
+# Theme v2: appended to the shared CSS so every generated page gets it.
+CSS = CSS + r"""
+/* ---- MF theme v2 (15 Dec 2026): navy ground, lime signal, green-bracket header, Chakra Petch + Space Mono. One block, shared by every page. ---- */
+:root{--bg:#080d18;--bg2:#0c1424;--card:#101a30;--card2:#1a2440;--bd:#1f2a44;--fg:#e9eefc;--mut:#8fa0c6;--lime:#c6ff3d;--ink:#0b1220;--gold:#ffd24a;--display:'Chakra Petch','Barlow Condensed',system-ui,sans-serif;--body:'Chakra Petch','DM Sans',system-ui,sans-serif;--mono:'Space Mono','JetBrains Mono',ui-monospace,monospace}
+body{letter-spacing:.01em}
+.top{background:rgba(8,13,24,.96);backdrop-filter:none}
+.logo i{transform:none;background:none;color:var(--lime);outline:2px solid var(--lime);outline-offset:-2px;width:30px;height:28px;font-size:19px}
+.logo b{letter-spacing:.12em;font-size:19px}
+.nav{gap:2px}
+.nav a{padding:7px 4px;border-radius:0;color:#c3cde6;font:700 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:none}
+.nav a::before{content:'[ ';color:var(--lime);white-space:pre}.nav a::after{content:' ]';color:var(--lime);white-space:pre}
+.nav a:hover{color:#fff;background:none;text-decoration:underline;text-underline-offset:6px}
+.nav a.on{color:var(--ink);background:var(--lime);box-shadow:none}.nav a.on::before,.nav a.on::after{color:var(--ink)}
+.bal{border-radius:0;border-color:var(--lime);color:var(--lime);font-family:var(--mono)}.bal::before{border-radius:0;background:var(--lime);transform:rotate(45deg);width:7px;height:7px}
+.btn{border-radius:0;border:0;background:var(--card2);font:700 14px var(--display);letter-spacing:.07em;text-transform:uppercase;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);padding-left:20px;padding-right:20px}
+.btn:hover{background:#24304f}
+.btn.pri{background:var(--lime);color:var(--ink);box-shadow:none}.btn.pri:active{transform:none;box-shadow:none}
+.card,.tw,.sample,.pill,input,select,textarea{border-radius:0!important}
+.card{border-color:var(--bd)}
+h1,h2,h3{letter-spacing:.03em}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.num,.mono,.price{font-family:var(--mono)}
+.foot a{font-family:var(--mono);font-size:12px}
+@media(max-width:760px){.nav a{font-size:12px;padding:7px 2px}}
+"""
+FONTS = FONTS.replace('&display=swap">', '&family=Chakra+Petch:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap">')
+
 def page(fname, title, active, body, script='', css='', pre=''):
     nav = ''.join(f'<a href="{h}"{" class=on" if n == active else ""}>{n}</a>' for n, h in NAV)
     html = f'''<!doctype html>
@@ -83,18 +110,18 @@ def page(fname, title, active, body, script='', css='', pre=''):
 <style>{CSS}{css}</style><script src="/ops.js" defer></script></head>
 <body>
 <header class="top"><div class="top-in">
-<a class="logo" href="/"><i>M</i><b>MONEYFRONT</b></a>
+<a class="logo" href="/"><i>S</i><b>SOLFRONT</b></a>
 <nav class="nav" aria-label="Main">{nav}</nav>
-<a class="bal" href="/profile" title="Your Moneyfront balance">0.00 SOL</a>
+<a class="bal" href="/profile" title="Your SolFront balance">0.00 SOL</a>
 </div></header>
 <main>{body}</main>
-<footer class="foot"><div class="foot-in"><div><a href="/terms">Terms</a><a href="/terms#fair">Fair play</a><a href="/terms#faq">FAQ</a><a href="/math">Game math</a><a href="/fair">Provably fair</a><a href="/settings">Settings</a></div><div>Moneyfront prototype · devnet only · not yet accepting real funds</div></div></footer>
+<footer class="foot"><div class="foot-in"><div><a href="/terms">Terms</a><a href="/terms#fair">Fair play</a><a href="/terms#faq">FAQ</a><a href="/math">Game math</a><a href="/fair">Provably fair</a><a href="/settings">Settings</a></div><div>SolFront prototype · devnet only · not yet accepting real funds</div></div></footer>
 <script src="/config.js"></script>
 {pre}
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // Steam edition: no SOL, no wallet pages. Only the game, the map maker and the hideout.
-if(window.MF_EDITION==='steam'){{document.documentElement.classList.add('steam');$$('.nav a').forEach(a=>{{if(!['/lobby','/create','/hideout'].includes(a.getAttribute('href')))a.remove();else if(a.getAttribute('href')==='/lobby')a.setAttribute('href','/game?mp')}});const b=$('.bal');if(b)b.remove();const f=$('.foot-in');if(f)f.innerHTML='<div><a href="/math">Game math</a><a href="/fair">Provably fair</a></div><div>Moneyfront</div>'}}
+if(window.MF_EDITION==='steam'){{document.documentElement.classList.add('steam');$$('.nav a').forEach(a=>{{if(!['/lobby','/create','/hideout','/armory'].includes(a.getAttribute('href')))a.remove();else if(a.getAttribute('href')==='/lobby')a.setAttribute('href','/game?mp')}});const b=$('.bal');if(b)b.remove();const f=$('.foot-in');if(f)f.innerHTML='<div><a href="/math">Game math</a><a href="/fair">Provably fair</a></div><div>SolFront</div>'}}
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'k':String(Math.round(n));
 const sol=n=>(Math.round(n*1000)/1000).toLocaleString('en',{{minimumFractionDigits:2,maximumFractionDigits:3}})+' SOL';
 try{{const b=parseFloat(localStorage.getItem('mf_bal'));if(b>=0)document.querySelector('.bal').textContent=sol(b)}}catch(_){{}}

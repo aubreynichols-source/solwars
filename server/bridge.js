@@ -4,7 +4,7 @@
 // so only the match rules run. MPX is the server's handle on one match.
 function ui(){} function render(){} function loop(){} function sfx(){} function toast(){} function flash(){} function alertMe(){}
 function buildTerrainHi(){} function closeMenu(){} function renderMenu(){} function tutCheck(){} function tutShow(){}
-let MPX_skins=[];
+let MPX_skins=[],MPX_custom=null;
 let MPX_ev=[],MPX_over=null,MPX_uid=1,MPX_n=0,MPX_lastP=[];
 const MPX_last=new Map(),MPX_prev={};
 function addGold(p,n,x,y){p.gold+=n;MPX_ev.push(['g',p.id,Math.round(n),x,y])}
@@ -40,7 +40,7 @@ function MPX_snap(full){
  const o=[];
  if(!full){const s=new Set(changed);changed=[];for(const i of s)o.push(i,owner[i])}
  const Pd={};
- P.forEach((p,k)=>{const v=[Math.round(p.troops),Math.round(p.gold),p.alive?1:0,p.placed?1:0],key=v.join();if(full||MPX_lastP[k]!==key){if(!full)MPX_lastP[k]=key;Pd[k]=v}});
+ P.forEach((p,k)=>{const v=[Math.round(p.troops),Math.round(p.gold),p.alive?1:0,p.placed?1:0,UPG_KEYS.map(u=>upLv(p,u)).join(''),p.sp|0,SK_KEYS.filter(k=>skHas(p,k)).join('')],key=v.join();if(full||MPX_lastP[k]!==key){if(!full)MPX_lastP[k]=key;Pd[k]=v}});
  const L={};for(const[n,a]of[['units',units],['boats',boats],['missiles',missiles],['drones',drones],['ships',ships],['subs',subs],['warships',warships]])L[n]=MPX_list(n,a,full);
  const T=[];for(const t of trains){if(!t._u)t._u=MPX_uid++;if(t.L&&t.L.f&&t.L.s&&t.L.f._u&&t.L.s._u)T.push([t._u,t.L.f._u,t.L.s._u,Math.round(t.pos*100)/100])}
  let ev=[];
@@ -50,13 +50,15 @@ function MPX_snap(full){
 globalThis.MPX={
  maps:()=>MAPS.map(m=>m.id),
  // n human players; names and cols are arrays of length n
- setup(n,names,cols,mapId){
+ setup(n,names,cols,mapId,custom){
+  MPX_custom=custom||null;globalThis.MF_CUSTOM_MAP=custom?customFrom(custom):null;
   MPX_n=n;const idx=Math.max(0,MAPS.findIndex(m=>m.id===mapId)),r0=Math.random;let first=true;
   Math.random=()=>{if(first){first=false;return(idx+.5)/MAPS.length}return r0()};
   init.used=true;battleN=n-1;try{init()}finally{battleN=0;Math.random=r0}
   for(let k=0;k<n;k++){P[k].name=names[k];P[k].npc=false;P[k].bot=false;PAL[k]=cols[k]}
   g.stats={built:{},missiles:0,intercepts:0,hits:0,trains:0,trainGold:0,elims:0};g.limit=MPX.limit;
   changed=[];MPX_over=null;
+  globalThis.MF_CUSTOM_MAP=null;
   return{map:curMap.id,W,H,players:P.length};
  },
  limit:15*60*1000, // overwritten by the server (MATCH_MINUTES)
@@ -87,6 +89,8 @@ globalThis.MPX={
   const p=P[pid];if(!p||pid>=MPX_n||!c||typeof c!=='object')return{r:'x'};
   if(g.pick||g.over)return{r:'The match is not running.'};if(!p.alive)return{r:'You are out of this match.'};
   const f=Math.max(.05,Math.min(1,+c.f||.2)),i=c.i;
+  if(c.t==='up')return{r:buyUpgrade(p,String(c.k))};
+  if(c.t==='sk')return{r:buySkill(p,String(c.k))};
   if(c.t==='atk'){const o=c.o;if(o!==NEUTRAL&&(!Number.isInteger(o)||o<0||o>=P.length||o===pid||!P[o].alive))return{r:'far'};return{r:startAttack(p,o,p.troops*f)}}
   if(c.t==='dctl'){const d=Number.isInteger(c.k)?drones[c.k]:undefined;return{r:droneCtl(p,d,{man:c.man===undefined?undefined:!!c.man,st:c.st===undefined?undefined:+c.st,dv:!!c.dv})}}
   if(!Number.isInteger(i)||i<0||i>=W*H)return{r:'x'};
@@ -94,16 +98,17 @@ globalThis.MPX={
   if(c.t==='missile')return{r:fireMissile(p,i)};
   if(c.t==='drone')return{r:launchDrone(p,i)};
   if(c.t==='warship')return{r:buildWarship(p,i)};
+  if(c.t==='wmove')return{r:moveWarship(p,c.o,i)};
   if(c.t==='launcher'||c.t==='interceptor'||c.t==='mlrs'||c.t==='town'||c.t==='factory'||c.t==='port'||c.t==='subbase')return{r:build(p,i,c.t)};
   return{r:'x'};
  },
  snap:()=>MPX_snap(false),
- full(){return{map:curMap.id,n:MPX_n,t:g.t,terr:MPX_rle(terr),owner:MPX_rle(owner),P:P.map((p,k)=>({name:p.name,grey:p.grey?1:0,col:PAL[k],skin:MPX_skins[k]||null})),snap:MPX_snap(true)}},
+ full(){return{map:curMap.id,custom:MPX_custom||undefined,mapName:curMap.name,mapBy:curMap.by||undefined,n:MPX_n,t:g.t,terr:MPX_rle(terr),owner:MPX_rle(owner),P:P.map((p,k)=>({name:p.name,grey:p.grey?1:0,col:PAL[k],skin:MPX_skins[k]||null})),snap:MPX_snap(true)}},
  over:()=>MPX_over,
  results(){return P.filter(p=>p.placed&&!p.grey).map(p=>({id:p.id,name:p.name,tiles:p.tiles,alive:p.alive,share:p.tiles/landTotal})).sort((a,b)=>b.tiles-a.tiles)},
  // fingerprint of the whole match state: land, armies, gold and buildings
  hash(){let h1=0x811c9dc5,h2=0x1b873593;const mix=v=>{h1=Math.imul(h1^(v&0xffff),16777619)>>>0;h2=Math.imul(h2^(v>>>16^v),0x85ebca6b)>>>0};
-  for(let i=0;i<owner.length;i++)mix(owner[i]+i*31);for(const p of P){mix(Math.round(p.troops));mix(Math.round(p.gold));mix(p.alive?1:0)}for(const u of units)mix(u.tile*7+u.owner);mix(g.t);
+  for(let i=0;i<owner.length;i++)mix(owner[i]+i*31);for(const p of P){mix(Math.round(p.troops));mix(Math.round(p.gold));mix(p.alive?1:0);for(const u of UPG_KEYS)mix(upLv(p,u));mix(p.sp|0);for(const k of SK_KEYS)mix(skHas(p,k)?1:0)}for(const u of units)mix(u.tile*7+u.owner);mix(g.t);
   return('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8)},
  setSkins(a){MPX_skins=a||[]},
  // a drone's place in the list, so a recorded steering command replays without the snapshot ids

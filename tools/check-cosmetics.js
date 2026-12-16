@@ -7,7 +7,7 @@ global.localStorage = { getItem: () => null, setItem() {} };
 const { SKINS, skinCell, skinHull } = new Function(src + ';return {SKINS,skinCell,skinHull}')();
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const dist = (a, b) => { const rm = (a[0] + b[0]) / 2, dr = a[0] - b[0], dg = a[1] - b[1], db = a[2] - b[2]; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db); };
-const MAP = { grassland: [106, 160, 67], 'dark grass': [84, 138, 60], snowfield: [225, 233, 238], mountain: [138, 128, 118], 'deep water': [23, 63, 107], 'shallow water': [41, 98, 150], sand: [227, 214, 162], 'AI grey 1': [140, 145, 139], 'AI grey 2': [127, 136, 144], 'AI grey 3': [163, 157, 149] };
+const MAP = { 'open land': [47, 60, 92], 'low hills': [57, 70, 103], snowfield: [84, 97, 130], mountain: [72, 84, 116], 'deep water': [8, 13, 24], 'shallow water': [18, 28, 48], shore: [58, 72, 104], 'AI grey 1': [140, 145, 139], 'AI grey 2': [127, 136, 144], 'AI grey 3': [163, 157, 149] };
 let bad = 0; const fail = m => { bad++; console.log('FAIL  ' + m); };
 // 1. colours vs the map, and vs each other
 for (const c of SKINS.color) for (const [n, m] of Object.entries(MAP)) { const d = dist(rgb(c.id), m); if (d < 120) fail(`${c.name} is too close to ${n} (${d.toFixed(0)}, needs 120)`); }

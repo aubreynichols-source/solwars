@@ -88,6 +88,9 @@ function makeApi({ store, allowTestSol, privy, now = () => Date.now() }) {
     const r = change(req.acct, 'upgrade', a => (Object.prototype.hasOwnProperty.call(a.FARM, room) ? a.farmUpgrade(room) : 'Unknown room.'), room);
     r ? no(res, req.acct, r) : ok(res, req.acct);
   });
+  router.post('/hideout/gpu', auth, (req, res) => { const id = String((req.body && req.body.id) || '').slice(0, 12); const r = change(req.acct, 'gpu', a => a.gpuBuy(id), id); r ? no(res, req.acct, r) : ok(res, req.acct); });
+  router.post('/hideout/recon', auth, (req, res) => { const r = change(req.acct, 'recon', a => a.reconStart()); r ? no(res, req.acct, r) : ok(res, req.acct); });
+  router.post('/hideout/recon/claim', auth, (req, res) => { const R = change(req.acct, 'reconback', a => a.reconClaim()); R.r ? no(res, req.acct, R.r) : ok(res, req.acct, { n: R.n, card: R.card }); });
   router.post('/hideout/boost', auth, (req, res) => { const r = change(req.acct, 'boost', a => a.farmBoost()); r ? no(res, req.acct, r) : ok(res, req.acct); });
 
   // ---- shop ----
@@ -128,8 +131,9 @@ function makeApi({ store, allowTestSol, privy, now = () => Date.now() }) {
     if (day.last && t - day.last < SOLO_GAP_MS) return no(res, req.acct, 'Rewards for solo matches are at most one every 90 seconds.');
     const xp = Math.round(100 + Math.min(400, share * 4) + (won ? 300 : 0) + (top3 ? 100 : 0));
     let cr = 0;
-    change(req.acct, 'solo', a => { cr = a.matchCredits(xp); a.lsSet('mf_xp', String(a.xpGet() + xp)); a.crSet(a.crGet() + cr); }, JSON.stringify({ seconds, share, won, top3 }));
-    ok(res, req.acct, { xp, cr });
+    let loot = null;
+    change(req.acct, 'solo', a => { cr = a.matchCredits(xp); a.lsSet('mf_xp', String(a.xpGet() + xp)); a.crSet(a.crGet() + cr); loot = a.matchLoot(won, top3); }, JSON.stringify({ seconds, share, won, top3 }));
+    ok(res, req.acct, { xp, cr, loot });
   });
   // Multiplayer: the server ran the match, so it knows the result. Called by server.js, once per player per match.
   function awardMatch(matchId, acctId, { share, won, rank }) {
@@ -137,8 +141,9 @@ function makeApi({ store, allowTestSol, privy, now = () => Date.now() }) {
     const acct = S.acctById.get(acctId); if (!acct) return null;
     const xp = Math.round(100 + Math.min(400, share * 100 * 4) + (won ? 300 : 0) + (rank <= 3 ? 100 : 0));
     let cr = 0;
-    change(acct, 'match', a => { cr = a.matchCredits(xp); a.lsSet('mf_xp', String(a.xpGet() + xp)); a.crSet(a.crGet() + cr); }, matchId);
-    return { xp, cr, state: view(JSON.parse(acct.state)) };
+    let loot = null;
+    change(acct, 'match', a => { cr = a.matchCredits(xp); a.lsSet('mf_xp', String(a.xpGet() + xp)); a.crSet(a.crGet() + cr); loot = a.matchLoot(won, rank <= 3); }, matchId);
+    return { xp, cr, loot, state: view(JSON.parse(acct.state)) };
   }
   // What a player wears in multiplayer comes from their account, so nobody can show off a skin they don't own.
   function loadoutFor(tok) {
@@ -147,21 +152,51 @@ function makeApi({ store, allowTestSol, privy, now = () => Date.now() }) {
   }
 
   // ---- maps ----
+  // A map is checked tile by tile before it is stored: the match engine only ever sees maps that passed here.
+  function cleanMap(raw) {
+    let d; try { d = JSON.parse(String(raw || '')); } catch (_) { return 'That isn’t a map file.'; }
+    if (!d || d.format !== 'moneyfront-map-1' || d.w !== 240 || d.h !== 150 || typeof d.data !== 'string' || d.data.length > 60000 || d.data.length % 2) return 'That isn’t a map file.';
+    let total = 0, land = 0, grass = 0;
+    for (let k = 0; k < d.data.length; k += 2) { const v = d.data.charCodeAt(k) - 48, n = parseInt(d.data[k + 1], 36); if (!(v >= 0 && v <= 4) || !(n >= 1 && n <= 35)) return 'That map file is damaged.'; total += n; if (v >= 1 && v <= 3) land += n; if (v === 1) grass += n; }
+    if (total !== 240 * 150) return 'That map file is damaged.';
+    if (land < 3600 || grass < 1800) return 'This map needs more land: at least a tenth of it, half of that grass, so everyone has somewhere to start.';
+    const name = String(d.name || '').replace(/[^A-Za-z0-9 '.,!-]/g, '').trim().slice(0, 28); if (!name) return 'Name the map first.';
+    if (isOffensive(name)) return 'Pick a different map name.';
+    const nations = (Array.isArray(d.nations) ? d.nations : []).slice(0, 40).map(n => ({ name: String((n && n.name) || 'Nation').replace(/[^A-Za-z0-9 '-]/g, '').slice(0, 18) || 'Nation', coordinates: [Math.max(0, Math.min(239, (n && n.coordinates && n.coordinates[0]) | 0)), Math.max(0, Math.min(149, (n && n.coordinates && n.coordinates[1]) | 0))] }));
+    return { format: 'moneyfront-map-1', name, w: 240, h: 150, npcs: Math.max(4, Math.min(20, d.npcs | 0 || 17)), nations, data: d.data };
+  }
+  const mapRow = id => (typeof id === 'string' && /^mp_[A-Za-z0-9_-]{6,20}$/.test(id) ? S.mapGet.get(id) : null);
+  // the map a room may use: your own (any state) or anyone's approved one. Returns { id, name, by, draft } or null
+  function mapFor(id, acctId) {
+    const m = mapRow(id); if (!m || (m.status !== 'approved' && m.account !== acctId)) return null;
+    let draft; try { draft = JSON.parse(m.data); } catch (_) { return null; }
+    const owner = S.acctById.get(m.account); draft.by = owner ? owner.name : '';
+    return { id: m.id, name: m.name, by: draft.by, account: m.account, status: m.status, draft };
+  }
+  const approvedQ = store.db.prepare("SELECT id FROM maps WHERE status = 'approved' ORDER BY id");
+  const approvedMaps = () => approvedQ.all().map(r => r.id);
   router.post('/maps', auth, (req, res) => {
-    const b = req.body || {}; let d;
-    try { d = JSON.parse(String(b.data || '')); } catch (_) { return res.status(400).json({ error: 'That isn’t a map file.' }); }
-    if (!d || d.format !== 'moneyfront-map-1' || d.w !== 240 || d.h !== 150 || typeof d.data !== 'string' || d.data.length > 60000) return res.status(400).json({ error: 'That isn’t a map file.' });
-    const name = String(d.name || '').replace(/[<>&"]/g, '').trim().slice(0, 28); if (!name) return res.status(400).json({ error: 'Name the map first.' });
+    const b = req.body || {};
+    const d = cleanMap(b.data); if (typeof d === 'string') return res.status(400).json({ error: d });
+    const name = d.name;
     const id = typeof b.id === 'string' && /^mp_[A-Za-z0-9_-]{6,20}$/.test(b.id) ? b.id : newId('mp_');
     const old = S.mapGet.get(id); if (old && old.account !== req.acct.id) return res.status(403).json({ error: 'Not your map.' });
-    if (!old && S.mapCount.get(req.acct.id).n >= 30) return res.status(400).json({ error: 'You have 30 maps in review already.' });
-    const t = now(); S.mapPut.run(id, req.acct.id, name, 'review', JSON.stringify(d), id, t, t);
-    res.json({ id, status: 'review' });
+    if (!old && S.mapCount.get(req.acct.id).n >= 30) return res.status(400).json({ error: 'You have 30 maps saved on the server already. Delete one in My maps first.' });
+    const status = b.private ? 'private' : 'review';   // private: for your own rooms only. review: waits for an admin. Any edit to an approved map sends it back.
+    const t = now(); S.mapPut.run(id, req.acct.id, name, status, JSON.stringify(d), id, t, t);
+    res.json({ id, status });
   });
   router.get('/maps/mine', auth, (req, res) => res.json(S.mapsMine.all(req.acct.id)));
 
   router.use((err, req, res, next) => { console.error('api', err); res.status(err.status || 500).json({ error: err.status === 409 ? 'Try that again.' : 'Server error.' }); });
-  return { router, awardMatch, loadoutFor, accountFromToken };
+  // Admin only: add Credits to an account (testing, support, make-goods). Goes through the ledger like every other change.
+  function grant(acctId, credits) {
+    const acct = S.acctById.get(acctId); if (!acct) return null;
+    const n = Math.max(-1e7, Math.min(1e7, Math.round(+credits || 0)));
+    change(acct, 'admin', a => a.crSet(Math.min(1e9, a.crGet() + n)), 'credits ' + (n >= 0 ? '+' : '') + n);
+    return n;
+  }
+  return { router, awardMatch, loadoutFor, accountFromToken, mapFor, approvedMaps, grant };
 }
 
 // Privy access tokens are ES256 JWTs signed for your app. The verification key is public (Privy dashboard → your app → Settings).

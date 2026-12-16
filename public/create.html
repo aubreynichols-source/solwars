@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Moneyfront Map Maker</title>
+<title>SolFront Map Maker</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Chakra+Petch:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap">
 <style>
-/* Moneyfront site system: dark field, lime signal colour, condensed display type. */
+/* SolFront site system: dark field, lime signal colour, condensed display type. */
 :root{--bg:#0b1724;--bg2:#0e1d2e;--card:#11243a;--card2:#162c46;--bd:#23405e;--fg:#eef1e8;--mut:#93a7bb;--lime:#b9f55c;--ink:#07110d;--gold:#ffd34d;--red:#ff8a7a;--sea:#5fb3e8;--violet:#b49cff;
  --display:'Barlow Condensed',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -134,12 +134,42 @@ dialog.lib::backdrop{background:rgba(4,8,6,.7)}
 .steam .webonly{display:none!important}
 @media(max-width:1180px){.ed{grid-template-columns:270px minmax(0,1fr)}.ed>.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
 @media(max-width:760px){.head .lede{display:none}.head h1{font-size:34px}.head{margin-bottom:12px;gap:10px}.ed{grid-template-columns:minmax(0,1fr)}.ed>.left{order:2}.ed>.mid{order:1}.ed>.right{order:3}.bar .sep{display:none}.steps button{flex:1;justify-content:center;padding:8px}.steps button span{display:none}}
-</style><script src="/ops.js" defer></script></head>
+
+/* ---- MF theme v2 (15 Dec 2026): navy ground, lime signal, green-bracket header, Chakra Petch + Space Mono. One block, shared by every page. ---- */
+:root{--bg:#080d18;--bg2:#0c1424;--card:#101a30;--card2:#1a2440;--bd:#1f2a44;--fg:#e9eefc;--mut:#8fa0c6;--lime:#c6ff3d;--ink:#0b1220;--gold:#ffd24a;--display:'Chakra Petch','Barlow Condensed',system-ui,sans-serif;--body:'Chakra Petch','DM Sans',system-ui,sans-serif;--mono:'Space Mono','JetBrains Mono',ui-monospace,monospace}
+body{letter-spacing:.01em}
+.top{background:rgba(8,13,24,.96);backdrop-filter:none}
+.logo i{transform:none;background:none;color:var(--lime);outline:2px solid var(--lime);outline-offset:-2px;width:30px;height:28px;font-size:19px}
+.logo b{letter-spacing:.12em;font-size:19px}
+.nav{gap:2px}
+.nav a{padding:7px 4px;border-radius:0;color:#c3cde6;font:700 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:none}
+.nav a::before{content:'[ ';color:var(--lime);white-space:pre}.nav a::after{content:' ]';color:var(--lime);white-space:pre}
+.nav a:hover{color:#fff;background:none;text-decoration:underline;text-underline-offset:6px}
+.nav a.on{color:var(--ink);background:var(--lime);box-shadow:none}.nav a.on::before,.nav a.on::after{color:var(--ink)}
+.bal{border-radius:0;border-color:var(--lime);color:var(--lime);font-family:var(--mono)}.bal::before{border-radius:0;background:var(--lime);transform:rotate(45deg);width:7px;height:7px}
+.btn{border-radius:0;border:0;background:var(--card2);font:700 14px var(--display);letter-spacing:.07em;text-transform:uppercase;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);padding-left:20px;padding-right:20px}
+.btn:hover{background:#24304f}
+.btn.pri{background:var(--lime);color:var(--ink);box-shadow:none}.btn.pri:active{transform:none;box-shadow:none}
+.card,.tw,.sample,.pill,input,select,textarea{border-radius:0!important}
+.card{border-color:var(--bd)}
+h1,h2,h3{letter-spacing:.03em}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.num,.mono,.price{font-family:var(--mono)}
+.foot a{font-family:var(--mono);font-size:12px}
+@media(max-width:760px){.nav a{font-size:12px;padding:7px 2px}}
+</style><script src="/ops.js" defer></script><style id="mfr">input[type=range]{-webkit-appearance:none;appearance:none;height:22px;background:none;cursor:pointer;--v:50%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,#c6ff3d var(--v),#1f2a44 var(--v))}
+input[type=range]::-moz-range-track{height:8px;background:#1f2a44}input[type=range]::-moz-range-progress{height:8px;background:#c6ff3d}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:22px;margin-top:-7px;background:#e9eefc;border:0;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+input[type=range]::-moz-range-thumb{width:12px;height:22px;background:#e9eefc;border:0;border-radius:0}
+input[type=range]:focus-visible{outline:2px solid #c6ff3d;outline-offset:3px}</style>
+<script>(function(){function f(e){var a=+e.min||0,b=e.max===''?100:+e.max;e.style.setProperty('--v',((e.value-a)/((b-a)||1)*100)+'%')}function all(){document.querySelectorAll('input[type=range]').forEach(f)}document.addEventListener('input',function(e){if(e.target&&e.target.type==='range')f(e.target)});document.addEventListener('DOMContentLoaded',function(){all();setTimeout(all,600)})})();</script>
+</head>
 <body>
 <header class="top"><div class="top-in">
-<a class="logo" href="/"><i>M</i><b>MONEYFRONT</b></a>
-<nav class="nav" aria-label="Main"><a href="/lobby">Lobby</a><a href="/leaderboard">Leaderboard</a><a href="/create" class=on>Create</a><a href="/hideout">Hideout</a><a href="/profile">Profile</a></nav>
-<a class="bal" href="/profile" title="Your Moneyfront balance">0.00 SOL</a>
+<a class="logo" href="/"><i>S</i><b>SOLFRONT</b></a>
+<nav class="nav" aria-label="Main"><a href="/lobby">Lobby</a><a href="/leaderboard">Leaderboard</a><a href="/create" class=on>Create</a><a href="/hideout">Hideout</a><a href="/armory">Armory</a><a href="/premium" style="color:#c6ff3d">Premium</a><a href="/profile">Profile</a></nav>
+<a class="bal" href="/profile" title="Your SolFront balance">0.00 SOL</a>
 </div></header>
 <main>
 <div class="head"><div><h1>Build a <em>front</em></h1><p class="lede">Turn any place on Earth, a picture, or your own sketch into a battlefield. Check it is fair, test it in a real match, and submit it.<span class="webonly"> When paid matches go live, 2.5% of every buy-in on community maps goes to the people who made them.</span></p></div>
@@ -178,6 +208,7 @@ dialog.lib::backdrop{background:rgba(4,8,6,.7)}
    <p class="lbl" style="margin-top:12px"><label for="ds">Description</label></p><textarea id="ds" rows="2" maxlength="140" placeholder="One line about the map"></textarea></section>
   <section class="card" style="display:flex;flex-direction:column;gap:8px"><h3>Publish</h3>
    <button class="btn pri" id="play" type="button">Test it in a match</button>
+   <button class="btn" id="friends" type="button">Play it with friends</button>
    <button class="btn" id="save" type="button">Save to My maps</button>
    <button class="btn" id="submit" type="button">Submit for review</button>
    <div style="display:flex;gap:8px"><button class="btn" id="export" type="button" style="flex:1">Copy map file</button><button class="btn" id="importBtn" type="button" style="flex:1">Load map file</button></div>
@@ -211,13 +242,13 @@ dialog.lib::backdrop{background:rgba(4,8,6,.7)}
 </div>
 <dialog class="lib" id="lib" aria-labelledby="libT"><div class="lh"><h2 id="libT">My maps</h2><div style="display:flex;gap:8px"><button class="btn" type="button" id="newMap">New map</button><button class="btn" type="button" id="libClose">Close</button></div></div><div class="lg" id="lg"></div></dialog>
 </main>
-<footer class="foot"><div class="foot-in"><div><a href="/terms">Terms</a><a href="/terms#fair">Fair play</a><a href="/terms#faq">FAQ</a><a href="/math">Game math</a><a href="/fair">Provably fair</a><a href="/settings">Settings</a></div><div>Moneyfront prototype · devnet only · not yet accepting real funds</div></div></footer>
+<footer class="foot"><div class="foot-in"><div><a href="/terms">Terms</a><a href="/terms#fair">Fair play</a><a href="/terms#faq">FAQ</a><a href="/math">Game math</a><a href="/fair">Provably fair</a><a href="/settings">Settings</a></div><div>SolFront prototype · devnet only · not yet accepting real funds</div></div></footer>
 <script src="/config.js"></script>
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 // Steam edition: no SOL, no wallet pages. Only the game, the map maker and the hideout.
-if(window.MF_EDITION==='steam'){document.documentElement.classList.add('steam');$$('.nav a').forEach(a=>{if(!['/lobby','/create','/hideout'].includes(a.getAttribute('href')))a.remove();else if(a.getAttribute('href')==='/lobby')a.setAttribute('href','/game?mp')});const b=$('.bal');if(b)b.remove();const f=$('.foot-in');if(f)f.innerHTML='<div><a href="/math">Game math</a><a href="/fair">Provably fair</a></div><div>Moneyfront</div>'}
+if(window.MF_EDITION==='steam'){document.documentElement.classList.add('steam');$$('.nav a').forEach(a=>{if(!['/lobby','/create','/hideout','/armory'].includes(a.getAttribute('href')))a.remove();else if(a.getAttribute('href')==='/lobby')a.setAttribute('href','/game?mp')});const b=$('.bal');if(b)b.remove();const f=$('.foot-in');if(f)f.innerHTML='<div><a href="/math">Game math</a><a href="/fair">Provably fair</a></div><div>SolFront</div>'}
 const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'k':String(Math.round(n));
 const sol=n=>(Math.round(n*1000)/1000).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3})+' SOL';
 try{const b=parseFloat(localStorage.getItem('mf_bal'));if(b>=0)document.querySelector('.bal').textContent=sol(b)}catch(_){}
@@ -421,7 +452,20 @@ $('#newMap').addEventListener('click',()=>{if(dirtyMap&&!confirmLeave())return;m
 $('#save').addEventListener('click',()=>saveMap());
 $('#play').addEventListener('click',()=>{const ck=runChecks();if(ck.R.some(r=>r.lv==='no'&&/land|water/i.test(r.title))){say('Fix the red items in Map check first: '+ck.R.find(r=>r.lv==='no').title+'.');return}if(saveMap(true))location.href='/game?map=custom'});
 $('#submit').addEventListener('click',()=>{const ck=runChecks();if(ck.lv==='no'){say('Fix the red items in Map check before submitting.');return}if(!$('#nm').value.trim()||/^Untitled Front$/.test($('#nm').value.trim())){say('Give your map a name before submitting.');goStep(3);$('#nm').focus();return}
- if(!saveMap(true))return;say('Saved and ready. Submissions open when player accounts go live; your map is kept in My maps until then.')});
+ if(!saveMap(true))return;const b=$('#submit');b.disabled=true;say('Sending your map for review…');
+ mapSend(false).then(r=>{say('Sent for review. Once it is approved it joins the public map rotation with your name on it.')}).catch(e=>say(e.message)).finally(()=>{b.disabled=false})});
+// ---- the server copy of a map: needed to play it with friends, and to send it for review ----
+async function mapApi(path,body){
+ let tok='';try{tok=localStorage.getItem('mf_acct')||''}catch(_){}
+ const call=async()=>fetch('/api'+path,{method:'POST',headers:Object.assign({'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify(body)});
+ let r;try{if(!tok){const g=await fetch('/api/auth/guest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({edition:'web'})});const j=await g.json();if(!g.ok)throw new Error(j.error||'Could not start an account.');tok=j.token;try{localStorage.setItem('mf_acct',tok)}catch(_){}}
+  r=await call();if(r.status===401){tok='';try{localStorage.removeItem('mf_acct')}catch(_){}return mapApi(path,body)}}catch(e){throw new Error(e.message&&!/fetch/i.test(e.message)?e.message:'Could not reach the game server.')}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||j.r||'The server refused that map.');return j}
+function mapServerId(){let m={};try{m=JSON.parse(localStorage.getItem('mf_map_ids')||'{}')||{}}catch(_){}return{all:m,id:m[mapId]||''}}
+async function mapSend(priv){const k=mapServerId(),j=await mapApi('/maps',{data:pack(),id:k.id||undefined,private:!!priv});k.all[mapId]=j.id;try{localStorage.setItem('mf_map_ids',JSON.stringify(k.all))}catch(_){}return j}
+$('#friends').addEventListener('click',()=>{const ck=runChecks();if(ck.R.some(r=>r.lv==='no'&&/land|water/i.test(r.title))){say('Fix the red items in Map check first: '+ck.R.find(r=>r.lv==='no').title+'.');return}
+ if(!saveMap(true))return;const b=$('#friends');b.disabled=true;say('Saving your map to the server…');
+ mapSend(true).then(j=>{const c=Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');location.href='/game?room='+c+'&map='+encodeURIComponent(j.id)}).catch(e=>{say(e.message);b.disabled=false})});
 $('#export').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(pack());say('Map file copied. Paste it anywhere to share it.')}catch(_){say('Copy was blocked by the browser.')}});
 $('#importBtn').addEventListener('click',()=>$('#importFile').click());
 $('#importFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>400000){say('That file is too big to be a map file.');return}f.text().then(s=>{push();try{unpack(s.trim());mapId=null;say('Loaded “'+$('#nm').value+'”. Save it to keep it.')}catch(_){hist.pop();say('That isn’t a map file this maker can read.')}})});

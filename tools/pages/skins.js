@@ -1,4 +1,4 @@
-// ---- Moneyfront cosmetics: catalog + drawing helpers (shared by the Hideout page and the game) ----
+// ---- SolFront cosmetics: catalog + drawing helpers (shared by the Hideout page and the game) ----
 const SKINS={
  territory:[
   {id:'classic',name:'Classic',price:0,tier:'Standard',desc:'Solid nation colour.'},
@@ -60,7 +60,7 @@ const SKINS={
   {id:'#7b1e3a',name:'Wine',price:.02,tier:'Common',desc:'Deep burgundy.'},
   {id:'#b9f55c',name:'Signal Lime',price:.03,tier:'Rare',desc:'Nation colour.'},
   {id:'#c4a6ff',name:'Lavender',price:.04,tier:'Rare',desc:'Pale violet. Readable on snow.'},
-  {id:'#1c1f24',name:'Obsidian',price:.05,tier:'Epic',desc:'Nation colour.'},
+  {id:'#505019',name:'Olive Drab',price:.05,tier:'Epic',desc:'Nation colour.'},
   {id:'#7c4dff',name:'Ultraviolet',price:null,season:1,tier:'Season',desc:'Electric violet.'},
   {id:'#ff3d81',name:'Neon Rose',price:null,season:1,tier:'Season',desc:'Nation colour.'},
   {id:'#c9a227',name:'Bullion',price:null,season:1,tier:'Season',desc:'Nation colour.'},
@@ -120,11 +120,33 @@ const FARM={
 const BOOST={price:.05,hours:24,mult:2};
 function farmLoad(){let f=null;try{f=JSON.parse(lsGet('mf_farm','null'))}catch(_){}
  if(!f||typeof f!=='object'){f={mint:1,vault:1,relay:1,last:Date.now(),boost:0};lsSet('mf_farm',JSON.stringify(f))}
- for(const k in FARM)f[k]=Math.max(1,Math.min(FARM[k].max,f[k]|0));f.last=Math.min(Date.now(),+f.last||Date.now());f.boost=+f.boost||0;return f}
+ for(const k in FARM)f[k]=Math.max(1,Math.min(FARM[k].max,f[k]|0));f.last=Math.min(Date.now(),+f.last||Date.now());f.boost=+f.boost||0;
+ f.cards=Math.max(0,Math.min(FARM.mint.max*RIG.slotsPer,f.cards|0));f.fuel=+f.fuel||0;f.run=+f.run||0;f.cardDay=f.cardDay|0;f.cardN=f.cardN|0;{const g={};for(const m of GPUS)if(m.price)g[m.id]=Math.max(0,Math.min(GPU_MAX,(f.gpus&&f.gpus[m.id])|0));f.gpus=g}return f}
 function farmSave(f){lsSet('mf_farm',JSON.stringify(f))}
-function farmRate(f){return FARM.mint.val[f.mint]}
-function farmCap(f){return FARM.mint.val[f.mint]*FARM.vault.val[f.vault]}
-function farmPending(f,now){now=now||Date.now();const h=Math.max(0,now-f.last)/36e5,bh=Math.max(0,Math.min(now,f.boost)-f.last)/36e5;return Math.min(farmCap(f),Math.floor(farmRate(f)*(h+bh*(BOOST.mult-1))))}
+// ---- Hideout extras, after Tarkov's bitcoin farm: graphics cards, generator fuel and recon runs. All earned by playing, none sold. ----
+const RIG={perCard:.05,slotsPer:2,dayCap:3,fuelMult:.5,fuelMatch:2,fuelWin:2,fuelMax:48};
+const RECON={cost:150,hours:4,min:190,max:310,cardChance:.12};
+function rigSlots(f){return f.mint*RIG.slotsPer}
+// Graphics cards come in models. The basic card is only won in matches; the others are bought with Credits.
+// The rig always runs the best cards it has room for.
+const GPUS=[{id:'basic',name:'Salvaged card',bonus:.04,price:0,what:'Won in matches.'},{id:'gx2',name:'GX-200',bonus:.06,price:250,what:'Entry card.'},{id:'gx5',name:'GX-500',bonus:.09,price:700,what:'Mid-range card.'},{id:'gx8',name:'GX-800 Ti',bonus:.13,price:1800,what:'High-end card.'},{id:'tx',name:'Titan X',bonus:.18,price:4500,what:'The best card made.'}];
+const GPU_MAX=20;
+function gpuCount(f,id){return id==='basic'?f.cards|0:(f.gpus&&f.gpus[id])|0}
+function rigInstalled(f){const all=[];for(const m of GPUS)for(let k=0;k<gpuCount(f,m.id);k++)all.push(m);all.sort((a,b)=>b.bonus-a.bonus);return all.slice(0,rigSlots(f))}
+function rigActive(f){return rigInstalled(f).length}
+function rigBonus(f){return rigInstalled(f).reduce((a,m)=>a+m.bonus,0)}
+function farmRate(f){return Math.round(FARM.mint.val[f.mint]*(1+rigBonus(f))*10)/10}   // Credits an hour, to one decimal
+function gpuBuy(id){const m=GPUS.find(x=>x.id===id);if(!m||!m.price)return'That card is not for sale.';const f=farmLoad(),have=crGet();if(gpuCount(f,id)>=GPU_MAX)return'You already own '+GPU_MAX+' of those.';if(have<m.price)return'A '+m.name+' costs '+m.price.toLocaleString()+' Credits and you have '+have.toLocaleString()+'.';
+ farmBank(f);crSet(crGet()-m.price);if(!f.gpus)f.gpus={};f.gpus[id]=gpuCount(f,id)+1;farmSave(f);return''}
+function farmCap(f){return Math.round(farmRate(f)*FARM.vault.val[f.vault])}
+function farmBank(f){const n=farmPending(f);if(n>0)crSet(crGet()+n);f.last=Date.now();return n}
+function fuelLeft(f,now){return Math.max(0,(f.fuel-(now||Date.now()))/36e5)}
+function cardGive(f,daily){const day=Math.floor(Date.now()/864e5);if(f.cardDay!==day){f.cardDay=day;f.cardN=0}if(f.cards>=FARM.mint.max*RIG.slotsPer||(daily&&f.cardN>=RIG.dayCap))return 0;f.cards++;if(daily)f.cardN++;return 1}
+// called once for every rewarded match: fuel for finishing, a graphics card for a win or a top-three finish (three a day at most)
+function matchLoot(won,top3){const f=farmLoad(),now=Date.now();farmBank(f);const h=RIG.fuelMatch+(won?RIG.fuelWin:0);f.fuel=Math.min(now+RIG.fuelMax*36e5,Math.max(now,f.fuel)+h*36e5);const card=won||top3?cardGive(f,true):0;farmSave(f);return{fuel:h,card}}
+function reconStart(){const f=farmLoad(),have=crGet();if(f.run)return f.run>Date.now()?'Your recon team is already out.':'Your recon team is back. Collect what they found first.';if(have<RECON.cost)return'A recon run costs '+RECON.cost+' Credits and you have '+have.toLocaleString()+'.';crSet(have-RECON.cost);f.run=Date.now()+RECON.hours*36e5;farmSave(f);return''}
+function reconClaim(){const f=farmLoad();if(!f.run)return{r:'No recon team is out.'};if(f.run>Date.now())return{r:'The recon team is still out.'};farmBank(f);const n=RECON.min+Math.floor(Math.random()*(RECON.max-RECON.min+1)),card=Math.random()<RECON.cardChance?cardGive(f,false):0;crSet(crGet()+n);f.run=0;farmSave(f);return{r:'',n,card}}
+function farmPending(f,now){now=now||Date.now();const h=Math.max(0,now-f.last)/36e5,bh=Math.max(0,Math.min(now,f.boost)-f.last)/36e5,fh=Math.max(0,Math.min(now,f.fuel)-f.last)/36e5;return Math.min(farmCap(f),Math.floor(farmRate(f)*(h+bh*(BOOST.mult-1)+fh*RIG.fuelMult)))}
 function farmCollect(){const f=farmLoad(),n=farmPending(f);if(n<1)return 0;crSet(crGet()+n);f.last=Date.now();farmSave(f);return n}
 function farmUpgrade(k){const f=farmLoad(),m=FARM[k];if(!m)return'Unknown room.';if(f[k]>=m.max)return m.name+' is at its top level.';const c=m.cost(f[k]),have=crGet();if(have<c)return'You need '+c.toLocaleString()+' Credits and have '+have.toLocaleString()+'.';
  const pend=farmPending(f);crSet(have-c+pend);f.last=Date.now();f[k]++;farmSave(f);return''}
@@ -213,6 +235,9 @@ async function mfDo(path,body,local){await mfConnect();
 const doCollect=()=>mfDo('/hideout/collect',{},()=>({r:'',n:farmCollect()}));
 const doUpgrade=room=>mfDo('/hideout/upgrade',{room},()=>({r:farmUpgrade(room)}));
 const doBoost=()=>mfDo('/hideout/boost',{},()=>({r:farmBoost()}));
+const doGpu=id=>mfDo('/hideout/gpu',{id},()=>({r:gpuBuy(id)}));
+const doRecon=()=>mfDo('/hideout/recon',{},()=>({r:reconStart()}));
+const doReconClaim=()=>mfDo('/hideout/recon/claim',{},()=>reconClaim());
 const doBuy=(kind,cat,id,cur)=>mfDo('/shop/buy',{kind,cat,id,cur},()=>({r:buy(kind,cat,id,cur)}));
 const doTopup=()=>mfDo('/shop/topup',{},()=>{balSet(balGet()+1);return{r:''}});
 const doLoadout=()=>MF_SYNC.on?mfApi('/loadout',{equip:skinLoad(),color:colorLoad()}).catch(()=>{}):Promise.resolve();

@@ -10,8 +10,9 @@ function replay(rec) {
   const seed = sha256(rec.serverSeed + ':' + rec.clientSeeds.join(','));
   const sim = createSim(seed);
   sim.limit = rec.limitMs;
-  const maps = sim.maps(), map = maps[parseInt(seed.slice(0, 8), 16) % maps.length];
-  sim.setup(rec.names.length, rec.names, rec.cols, map);
+  // The seed picks from the pool the match record lists (built-in maps plus approved community maps); a private room on a chosen map has no pool.
+  const maps = sim.maps(), pool = rec.mapPool || (rec.custom ? [rec.map] : maps), map = pool[parseInt(seed.slice(0, 8), 16) % pool.length];
+  sim.setup(rec.names.length, rec.names, rec.cols, rec.custom ? maps[0] : map, rec.custom || null);
   for (const [pid, i] of rec.spawns) sim.spawn(pid, i);
   sim.begin();
   let k = 0;

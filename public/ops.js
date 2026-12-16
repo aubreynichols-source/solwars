@@ -23,6 +23,20 @@
   addEventListener('error', function (e) { if (e && e.message) crash(e.message, e.filename, e.lineno, e.colno, e.error); });
   addEventListener('unhandledrejection', function (e) { var r = e && e.reason; crash(r && r.message ? r.message : String(r), '', 0, 0, r); });
 
+  // ---- feature switches set on the admin page: pages read window.MF_FLAGS, and a notice shows while one is set ----
+  window.MF_FLAGS = window.MF_FLAGS || {};
+  try {
+    fetch(base() + '/api/flags', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (f) {
+      if (!f) return; window.MF_FLAGS = f;
+      try { document.dispatchEvent(new CustomEvent('mf-flags', { detail: f })); } catch (_) {}
+      if (f.notice && !/^\/admin/.test(location.pathname)) {
+        var b = document.createElement('div'); b.setAttribute('role', 'status'); b.textContent = f.notice;
+        b.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9999;padding:8px 14px;background:#ffd24a;color:#0b1220;font:700 13px/1.3 ui-monospace,monospace;text-align:center';
+        (document.body || document.documentElement).appendChild(b);
+      }
+    }).catch(function () {});
+  } catch (_) {}
+
   // ---- funnel ----
   var once = {};
   window.MF = window.MF || {};

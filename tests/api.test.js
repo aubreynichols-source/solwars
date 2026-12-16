@@ -45,9 +45,9 @@ const privyToken = (sub, aud = 'test-app', iss = 'privy.io') => { const h = b64(
   r = await call('/shop/buy', { kind: 'item', cat: 'territory', id: 'gold' }, SG.j.token); ok(r.s === 400 && /Credits/.test(r.j.r), 'steam prices are in Credits: ' + r.j.r);
   // maps
   r = await call('/maps', { data: '{"bad":1}' }, T); ok(r.s === 400, 'bad map refused');
-  const map = JSON.stringify({ format: 'moneyfront-map-1', name: '<b>Test</b>', w: 240, h: 150, npcs: 17, nations: [], data: '0z'.repeat(1028) + '0c' });
+  const map = JSON.stringify({ format: 'moneyfront-map-1', name: '<b>Test</b>', w: 240, h: 150, npcs: 17, nations: [], data: '1z'.repeat(1028) + '1k' });   // 240 x 150 tiles of grass: the server refuses maps that are damaged or have no land
   r = await call('/maps', { data: map }, T); ok(r.s === 200 && r.j.status === 'review', 'map submitted');
-  ok((await call('/maps/mine', undefined, T)).j[0].name === 'bTest/b', 'map listed with name cleaned');
+  ok((await call('/maps/mine', undefined, T)).j[0].name === 'bTestb', 'map listed with name cleaned');
   // privy: links the guest's progress on first sign-in; forged tokens refused
   r = await call('/auth/privy', { accessToken: privyToken('did:privy:abc') }, T); ok(r.s === 200 && r.j.id === G.j.id && r.j.kind === 'privy', 'privy sign-in keeps the guest progress');
   const P2 = await call('/auth/privy', { accessToken: privyToken('did:privy:abc') }); ok(P2.j.id === G.j.id, 'same privy user, same account');

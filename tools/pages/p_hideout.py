@@ -73,6 +73,8 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
 .room p{margin:0;color:var(--mut);font-size:13px;line-height:1.45;flex:1}
 .room .now{font:700 15px var(--body);color:var(--fg)}.room .next{font-size:12px;color:var(--lime)}
 .room .btn{width:100%;padding:9px 10px;font-size:13px}
+.sum{display:flex;flex-direction:column;gap:3px;font-size:13px;padding:8px 10px;background:rgba(255,255,255,.03)}.sum div{display:flex;justify-content:space-between}.sum span{color:var(--mut)}.sum b{font-family:var(--mono);font-weight:700}.sum .tot{border-top:1px solid var(--bd);margin-top:4px;padding-top:5px}.sum .tot b{color:var(--lime)}
+.rig{border-top:1px solid var(--bd);padding-top:10px;display:flex;flex-direction:column;gap:8px}.rig .rh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px}.rig .rh span{color:var(--mut);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:11.5px}.cards{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.cards i{height:22px;border:1px solid var(--bd);background:repeating-linear-gradient(90deg,transparent 0 3px,rgba(255,255,255,.04) 3px 4px)}.cards i.on{border-color:var(--lime);background:var(--lime);box-shadow:inset 0 -6px 0 rgba(0,0,0,.28)}.g-basic{--gc:#9aa7c4}.g-gx2{--gc:#b9f55c}.g-gx5{--gc:#46e0e0}.g-gx8{--gc:#c4a6ff}.g-tx{--gc:#ffd34d}.cards i.on[class*=g-]{background:var(--gc);border-color:var(--gc)}.gpus{display:flex;flex-direction:column;gap:6px}.gpu{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:7px 10px;border:1px solid var(--bd);background:rgba(255,255,255,.02)}.gpu .chip{width:22px;height:14px;background:var(--gc);box-shadow:inset 0 -4px 0 rgba(0,0,0,.3)}.gpu b{display:block;font-size:14px}.gpu span{font-size:12px;color:var(--mut)}.gpu .won{font-size:11.5px;max-width:92px;text-align:right}.gpu .btn{width:auto!important;padding:6px 12px;font-size:13px}.gauge{height:10px;background:var(--bd)}.gauge i{display:block;height:100%;background:#ffb85c}
 .pips{display:flex;gap:3px}.pips i{flex:1;height:5px;border-radius:3px;background:var(--bd)}.pips i.on{background:var(--lime)}
 .room{padding:0}.room .rb{padding:18px 20px 20px;display:flex;flex-direction:column;gap:8px;flex:1}
 .room svg.rs{display:block;width:100%;height:auto;background:#0b120e;border-bottom:1px solid var(--bd)}
@@ -100,7 +102,7 @@ dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(3px)}
 .tag b{font:800 17px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}.tag span{font:500 12.5px var(--body);color:var(--mut);font-variant-numeric:tabular-nums}
 .tag:hover{border-color:#3d6a97}.tag.on{border-color:var(--lime);background:var(--card2)}.tag:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
 .pop{position:absolute;z-index:5;top:14px;width:330px;max-width:calc(100% - 24px);max-height:calc(100% - 28px);overflow:auto;background:#0d1b2b;border:1px solid #3d6a97;border-radius:14px;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:10px}
-.pop[data-at=mint],.pop[data-at=vault]{right:16px}.pop[data-at=relay],.pop[data-at=bench]{left:16px}
+.pop,.pop[data-at]{right:16px;left:auto}
 .pop h3{margin:0;font:800 26px var(--display);text-transform:uppercase;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pop h3 span{font:700 12px var(--body);color:var(--mut);letter-spacing:.06em}
 .pop p{margin:0;color:#b4c3d2;font-size:14px;line-height:1.45}.pop .now{font:700 17px var(--body)}.pop .next{font-size:13px;color:var(--lime)}
 .pop .btn{width:100%}.pop .x{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--mut);font-size:22px;cursor:pointer;line-height:1;padding:4px}
@@ -119,7 +121,7 @@ body = r"""
 <div class="head"><div><h1>Gear up your <em>nation</em></h1><p class="lede">Territory skins, borders, missile trails, explosions and fleets. Cosmetic only: nothing here changes how strong you are.</p></div>
 <div class="wallet"><div class="wb cr"><small>Credits · earned</small><b id="crb">0</b></div><div class="wb"><small>SOL · premium</small><b id="bal">0.00 SOL</b></div><button class="btn" type="button" id="topup">Add 1 test SOL</button><a class="btn pri" href="/game">Play with this loadout</a></div></div>
 <div class="sample">Prototype: Credits, rooms and purchases are kept on this device and the SOL shown is a test balance, so nothing real is charged. At launch all of it moves to your account on the server.</div>
-<div class="sec" style="margin-top:8px"><h2>Your hideout</h2><span class="mut" style="font-size:13px">It earns Credits while you are away. Credits buy cosmetics. They can't be bought or cashed out.</span></div>
+<div class="sec" style="margin-top:8px"><h2>Your hideout</h2><span class="mut" style="font-size:13px">Miners earn Credits while you are away. Matches bring back generator fuel and graphics cards. Credits buy cosmetics. They can't be bought or cashed out.</span></div>
 <section class="card den" aria-label="Your hideout">
  <div class="hud"><div class="hv"><small>In the vault</small><b><span id="fpend">0</span> <em id="fcap"></em></b><div class="fill" id="ffill"><i></i></div></div><p class="mut" id="fstat"></p><button class="btn pri" type="button" id="fcollect">Collect</button></div>
  <div class="bunk" id="bunk">
@@ -130,6 +132,8 @@ body = r"""
   <button class="tag" type="button" data-room="mint"><b>Miners</b><span id="tg-mint"></span></button>
   <button class="tag" type="button" data-room="vault"><b>Vault</b><span id="tg-vault"></span></button>
   <button class="tag" type="button" data-room="relay"><b>Relay</b><span id="tg-relay"></span></button>
+  <button class="tag" type="button" data-room="gen"><b>Generator</b><span id="tg-gen"></span></button>
+  <button class="tag" type="button" data-room="recon"><b>Recon</b><span id="tg-recon"></span></button>
   <button class="tag" type="button" data-room="bench"><b>Workbench</b><span>Loadout</span></button>
  </div>
  <p class="hint" id="denHint">Walk with W A S D or the arrow keys, or click where you want to go. Press E beside a station to use it.</p>
@@ -196,17 +200,21 @@ const CR=n=>n.toLocaleString()+' Credits';
 function dur(h){if(h<=0)return'now';const m=Math.ceil(h*60);return m<60?m+' min':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'')}
 let openRoom=null;
 function sceneDraw(f,fill){Bunker.state()}
-function farmTick(){const f=farmLoad(),n=farmPending(f),cap=farmCap(f),rate=farmRate(f),boost=f.boost>Date.now(),full=n>=cap;
+function farmTick(){const f=farmLoad(),n=farmPending(f),cap=farmCap(f),rate=farmRate(f),boost=f.boost>Date.now(),pw=f.fuel>Date.now(),eff=Math.round(rate*(1+(boost?BOOST.mult-1:0)+(pw?RIG.fuelMult:0))*10)/10,full=n>=cap;
  $('#fpend').textContent=n.toLocaleString();$('#fcap').textContent='of '+cap.toLocaleString()+' Credits';$('#ffill').classList.toggle('full',full);$('#ffill i').style.width=Math.min(100,n/cap*100)+'%';
- $('#fstat').textContent=full?'The vault is full and the miners have stopped. Collect to start them again.':'Mining '+(boost?rate*BOOST.mult:rate)+' Credits an hour'+(boost?' (boosted)':'')+'. Full in '+dur((cap-n)/(boost?rate*BOOST.mult:rate))+'.';
+ $('#fstat').textContent=full?'The vault is full and the miners have stopped. Collect to start them again.':'Mining '+eff+' Credits an hour'+(pw?' with the generator running':', generator out of fuel')+(boost?' (boosted)':'')+'. Full in '+dur((cap-n)/eff)+'.';
  $('#fcollect').disabled=n<1;$('#fcollect').textContent=n<1?'Nothing to collect yet':'Collect '+CR(n);
- $('#tg-mint').textContent=(boost?rate*BOOST.mult:rate)+' / hour';$('#tg-vault').textContent=n.toLocaleString()+' / '+cap.toLocaleString();$('#tg-relay').textContent='+'+FARM.relay.val[f.relay]+'% per match';
+ $('#tg-mint').textContent=eff+' / hour · '+rigActive(f)+'/'+rigSlots(f)+' cards';$('#tg-gen').textContent=pw?dur(fuelLeft(f))+' of fuel':'Out of fuel';$('#tg-recon').textContent=!f.run?'Team ready':f.run>Date.now()?'Back in '+dur((f.run-Date.now())/36e5):'Team is back';$('#tg-vault').textContent=n.toLocaleString()+' / '+cap.toLocaleString();$('#tg-relay').textContent='+'+FARM.relay.val[f.relay]+'% per match';
  const st=Math.round(Math.min(1,n/cap)*8);if(st!==farmTick.st){farmTick.st=st;sceneDraw(f,Math.min(1,n/cap))}}
 function popHtml(k){const f=farmLoad(),have=crGet();
  if(k==='bench')return'<button class="x" type="button" data-close aria-label="Close">×</button><h3>Workbench<span>LOADOUT</span></h3><p>Everything your nation wears in a match. Pick a slot to change it.</p>'+SKIN_CATS.map(([c,nm])=>{const it=itemOf(c,EQ[c]);return'<div class="sl"><span>'+nm+'</span><b style="color:'+TIER_COL[it.tier]+'">'+it.name+'</b></div>'}).join('')+'<button class="btn pri" type="button" data-shop>Open the shop</button>';
+ if(k==='gen'){const left=fuelLeft(f),on=left>0;return'<button class="x" type="button" data-close aria-label="Close">×</button><h3>Generator<span>'+(on?'RUNNING':'OFF')+'</span></h3><div class="gauge"><i style="width:'+Math.min(100,left/RIG.fuelMax*100)+'%"></i></div><p>While it has fuel, the miners make '+Math.round(RIG.fuelMult*100)+'% more. Fuel can’t be bought. Every match you finish brings back '+RIG.fuelMatch+' hours, and a win brings '+(RIG.fuelMatch+RIG.fuelWin)+'.</p><div class="now">'+(on?dur(left)+' of fuel left':'Out of fuel')+'</div><div class="next">The tank holds '+RIG.fuelMax+' hours</div><a class="btn pri" href="/game">Play a match for fuel</a>'}
+ if(k==='recon'){const out=f.run>Date.now(),back=f.run&&!out;return'<button class="x" type="button" data-close aria-label="Close">×</button><h3>Recon<span>'+(out?'TEAM OUT':back?'TEAM BACK':'TEAM READY')+'</span></h3><p>Send a team out for '+RECON.hours+' hours. They come back with '+RECON.min+' to '+RECON.max+' Credits, and now and then a graphics card.</p>'+(out?'<div class="now">Back in '+dur((f.run-Date.now())/36e5)+'</div><button class="btn" type="button" disabled>Team is out</button>':back?'<div class="now">The team is back</div><button class="btn pri" type="button" data-act="reconclaim">Collect what they found</button>':'<div class="now">Costs '+CR(RECON.cost)+'</div><button class="btn'+(have>=RECON.cost?' pri':'')+'" type="button" data-act="recon">Send the team</button>'+(have<RECON.cost?'<p style="font-size:12px">You have '+CR(have)+'.</p>':''))}
  const m=FARM[k],l=f[k],top=l>=m.max,c=top?0:m.cost(l),boost=f.boost>Date.now();
  let h='<button class="x" type="button" data-close aria-label="Close">×</button><h3>'+m.name+'<span>LEVEL '+l+' / '+m.max+'</span></h3><div class="pips" aria-hidden="true">'+Array.from({length:m.max},(_,i)=>'<i class="'+(i<l?'on':'')+'"></i>').join('')+'</div><p>'+m.what+'</p><div class="now">'+m.unit(l)+'</div><div class="next">'+(top?'Top level':'Next level: '+m.unit(l+1))+'</div>';
+ if(k==='mint'){const pw=f.fuel>Date.now(),r=farmRate(f),e=Math.round(r*(1+(boost?BOOST.mult-1:0)+(pw?RIG.fuelMult:0))*10)/10;h+='<div class="sum"><div><span>Miners, level '+l+'</span><b>'+FARM.mint.val[l]+'</b></div><div><span>Graphics cards</span><b>+'+Math.round(rigBonus(f)*100)+'%</b></div><div><span>Generator</span><b>'+(pw?'+'+Math.round(RIG.fuelMult*100)+'%':'off')+'</b></div>'+(boost?'<div><span>Boost</span><b>+'+Math.round((BOOST.mult-1)*100)+'%</b></div>':'')+'<div class="tot"><span>You make</span><b>'+e+' / hour</b></div></div>'}
  h+=top?'<button class="btn" type="button" disabled>Maxed</button>':'<button class="btn'+(have>=c?' pri':'')+'" type="button" data-up="'+k+'">Upgrade · '+CR(c)+'</button>'+(have<c?'<p style="font-size:12px">You have '+CR(have)+'.</p>':'');
+ if(k==='mint'){const sl=rigSlots(f),ins=rigInstalled(f),ac=ins.length,owned=GPUS.reduce((a,m)=>a+gpuCount(f,m.id),0),spare=Math.max(0,owned-sl);h+='<div class="rig"><div class="rh"><span>Graphics cards</span><b>'+ac+' / '+sl+' slots · +'+Math.round(rigBonus(f)*100)+'%</b></div><div class="cards" aria-hidden="true">'+Array.from({length:sl},(_,i)=>'<i class="'+(ins[i]?'on g-'+ins[i].id:'')+'" title="'+(ins[i]?ins[i].name:'Empty slot')+'"></i>').join('')+'</div><p style="font-size:12.5px">The rig runs your best cards. Each Miners level adds '+RIG.slotsPer+' slots.'+(spare?' '+spare+' weaker card'+(spare>1?'s are':' is')+' on the shelf.':'')+'</p><div class="gpus">'+GPUS.map(m=>{const n=gpuCount(f,m.id);return'<div class="gpu"><i class="chip g-'+m.id+'"></i><div><b>'+m.name+'</b><span>+'+Math.round(m.bonus*100)+'% output · you own '+n+'</span></div>'+(m.price?'<button class="btn'+(have>=m.price?' pri':'')+'" type="button" data-gpu="'+m.id+'"'+(n>=GPU_MAX?' disabled':'')+'>'+m.price.toLocaleString()+'</button>':'<span class="won">Win or top 3, '+RIG.dayCap+' a day</span>')+'</div>'}).join('')+'</div></div>'}
  if(k==='vault'){const n=farmPending(f);h+='<button class="btn" type="button" data-act="collect"'+(n<1?' disabled':'')+'>'+(n<1?'Nothing to collect yet':'Collect '+CR(n))+'</button>'}
  if(k==='mint'&&!STEAM_ED)h+='<button class="btn" type="button" data-act="boost"'+(boost?' disabled':'')+'>'+(boost?'Boost running: '+dur((f.boost-Date.now())/36e5)+' left':'Boost ×'+BOOST.mult+' for '+BOOST.hours+'h · '+BOOST.price+' SOL')+'</button>';
  return h}
@@ -264,6 +272,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(t.dataset.close!==undefined){showRoom(null);return}
  if(t.dataset.shop!==undefined){showRoom(null);$('#tabs').scrollIntoView({behavior:'smooth',block:'start'});return}
  if(t.dataset.act==='collect'){collectNow();return}
+ if(t.dataset.gpu){const id=t.dataset.gpu,m=GPUS.find(x=>x.id===id);t.disabled=true;doGpu(id).then(R=>{if(R.r){say(R.r);all();return}all();say(m.name+' installed. Miners now make '+farmRate(farmLoad())+' Credits an hour.')});return}
+ if(t.dataset.act==='recon'){t.disabled=true;doRecon().then(R=>{if(R.r){say(R.r);all();return}all();say('Recon team sent. Back in '+RECON.hours+' hours.')});return}
+ if(t.dataset.act==='reconclaim'){t.disabled=true;doReconClaim().then(R=>{if(R.r){say(R.r);all();return}all();say('The team brought back '+CR(R.n||0)+(R.card?' and a graphics card':'')+'.')});return}
  if(t.dataset.act==='boost'){doBoost().then(R=>{if(R.r){say(R.r);return}all();say('Boost on: the miners run at ×'+BOOST.mult+' for '+BOOST.hours+' hours.')});return}
  if(t.dataset.buy){openBuy('item',t.dataset.cat,t.dataset.buy);return}
  if(t.dataset.bundle){openBuy('bundle',null,t.dataset.bundle);return}
@@ -274,7 +285,7 @@ $('#tabs').innerHTML=SHOP_CATS.map(([k,n])=>'<button type="button" role="tab" da
 $$('#tabs button').forEach(b=>b.addEventListener('click',()=>{cat=b.dataset.c;$$('#tabs button').forEach(x=>x.classList.toggle('on',x===b));items()}));
 addEventListener('storage',()=>{EQ=skinLoad();color=colorLoad();all()});
 addEventListener('mf-sync',()=>{try{EQ=skinLoad();color=colorLoad()}catch(_){}all()});
-mfConnect().then(on=>{const n=document.querySelector('.sample');if(n)n.textContent=on?'Testing phase: your Credits, items and hideout are saved on the game server. The SOL shown is a test balance; nothing real is charged.':'Offline: progress is saved on this device only. Credits, rooms and purchases move to your account when the game server is reachable.'});
+mfConnect().then(on=>{const dt=document.getElementById('denTitle');if(dt&&on&&MF_SYNC.name)dt.textContent=MF_SYNC.name+(/s$/i.test(MF_SYNC.name)?'’':'’s')+' Hideout';const n=document.querySelector('.sample');if(n)n.textContent=on?'Testing phase: your Credits, items and hideout are saved on the game server. The SOL shown is a test balance; nothing real is charged.':'Offline: progress is saved on this device only. Credits, rooms and purchases move to your account when the game server is reachable.'});
 // ---- BUNKER START ----
 // ---- The bunker: a walkable top-down view of the hideout. Presentation only: every number it shows comes from
 // farmLoad/farmPending/farmCap, and every action still goes through showRoom and the panel's own buttons. ----
@@ -292,7 +303,9 @@ const ST={
  mint:{name:'Miners',box:[58,84,336,214],ip:[226,326],plate:[226,13]},
  vault:{name:'Vault',box:[474,84,250,194],ip:[566,306],plate:[566,13]},
  relay:{name:'Relay',box:[748,84,288,98],ip:[900,210],plate:[900,13]},
- bench:{name:'Workbench',box:[816,402,238,120],ip:[920,550],plate:[920,368]}};
+ bench:{name:'Workbench',box:[816,402,238,120],ip:[920,550],plate:[920,368]},
+ gen:{name:'Generator',box:[458,392,164,110],ip:[540,532],plate:[540,372]},
+ recon:{name:'Recon',box:[258,548,88,88],ip:[302,664],plate:[302,528]}};
 const OB=[ST.mint.box,ST.vault.box,ST.relay.box,[1000,226,54,118],[790,380,264,72],[816,452,238,70],[26,410,204,68],[44,452,154,74],
  [46,580,72,106],[130,626,74,68],[258,548,88,88],[458,392,164,110],[396,440,62,66]];
 const LAMPS=[[226,140,235,1,'#cfe6ff'],[566,150,215,1,'#ffe2a8'],[900,140,225,1,'#bfe0ff'],[540,452,215,.95,'#ffb85c'],[930,496,185,.95,'#ffd9a0'],[160,540,190,.8,'#ffd9a0'],[540,682,140,.6,'#ff6a5a'],[740,330,150,.3,'#cfe6ff'],[330,640,150,.3,'#cfe6ff']];
@@ -506,7 +519,7 @@ function findPath(tx,ty){const st=freeCell(...cellOf(P.x,P.y)),en=freeCell(...ce
  const out=[pts[0]];let i=0;while(i<pts.length-1){let j=pts.length-1;while(j>i+1&&!clear(pts[i][0],pts[i][1],pts[j][0],pts[j][1]))j--;out.push(pts[j]);i=j}out.shift();return out}
 function goTo(x,y,open){const p=findPath(x,y);P.path=p&&p.length?p:null;P.open=P.path?open||null:null;P.stuck=0;if(!P.path&&open&&near===open)showRoom(open);kick()}
 const distBox=([x,y,w,h],px,py)=>Math.hypot(Math.max(x-px,0,px-x-w),Math.max(y-py,0,py-y-h));
-function stationAt(x,y){for(const k in ST){const[bx,by,bw,bh]=ST[k].box;if(x>=bx-4&&x<=bx+bw+4&&y>=by-(k==='bench'?0:58)&&y<=by+bh+4)return k}return null}
+function stationAt(x,y){for(const k in ST){const[bx,by,bw,bh]=ST[k].box;if(x>=bx-4&&x<=bx+bw+4&&y>=by-(k==='mint'||k==='vault'||k==='relay'?58:0)&&y<=by+bh+4)return k}return null}
 function step(dx,dy){let m=false;if(dx&&!blocked(P.x+dx,P.y,PR)){P.x+=dx;m=true}if(dy&&!blocked(P.x,P.y+dy,PR)){P.y+=dy;m=true}return m}
 
 // ---- live state from the farm ----
@@ -630,7 +643,7 @@ function render(){if(!cw)return;if(sig()!==baseSig)paintBase();const c=ctx,pw=po
 const busy=()=>keys.size||P.path||Math.abs(oxT-ox)>.4;
 function bunkerFrame(ts){raf=0;const dt=Math.min(.05,Math.max(0,(ts-last)/1000));last=ts;update(dt);render();if(inView&&!document.hidden&&(!RM.matches||busy()))raf=requestAnimationFrame(bunkerFrame)}
 function kick(){if(!raf&&!document.hidden){last=performance.now();raf=requestAnimationFrame(bunkerFrame)}}
-function camera(){const ww=W*s,p=$('#pop'),side=!p||p.hidden||getComputedStyle(p).position!=='absolute'?0:(p.dataset.at==='mint'||p.dataset.at==='vault'?-1:1);
+function camera(){const ww=W*s,p=$('#pop'),side=!p||p.hidden||getComputedStyle(p).position!=='absolute'?0:-1;   // every station's panel opens in the same place, on the right, and the bunker slides left to stay in view
  const mid=(cw-ww)/2,room=Math.max(0,mid-8);oxT=mid+side*Math.min(room,Math.max(0,354-mid+8));oy=(ch-H*s)/2}
 function resize(){const w=wrap.clientWidth;if(!w)return;const h=Math.round(Math.min(w*H/W,Math.max(240,Math.min(640,innerHeight*.82))));dpr=Math.min(2.5,window.devicePixelRatio||1);
  if(w===cw&&h===ch&&cv.width===Math.round(w*dpr))return;cw=w;ch=h;cv.style.height=h+'px';cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);s=Math.min(w/W,h/H);

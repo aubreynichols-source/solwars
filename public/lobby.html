@@ -5,12 +5,12 @@
 <meta charset="utf-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Moneyfront Lobby</title>
+<title>SolFront Lobby</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Chakra+Petch:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap">
 <style>
-/* Moneyfront site system: dark field, lime signal colour, condensed display type. */
+/* SolFront site system: dark field, lime signal colour, condensed display type. */
 :root{--bg:#0b1724;--bg2:#0e1d2e;--card:#11243a;--card2:#162c46;--bd:#23405e;--fg:#eef1e8;--mut:#93a7bb;--lime:#b9f55c;--ink:#07110d;--gold:#ffd34d;--red:#ff8a7a;--sea:#5fb3e8;--violet:#b49cff;
  --display:'Barlow Condensed',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -90,17 +90,43 @@ foot{display:block}
 .m .wrap{position:relative}
 .m .free{color:var(--lime)}
 @media(max-width:820px){.feat{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- MF theme v2 (15 Dec 2026): navy ground, lime signal, green-bracket header, Chakra Petch + Space Mono. One block, shared by every page. ---- */
+:root{--bg:#080d18;--bg2:#0c1424;--card:#101a30;--card2:#1a2440;--bd:#1f2a44;--fg:#e9eefc;--mut:#8fa0c6;--lime:#c6ff3d;--ink:#0b1220;--gold:#ffd24a;--display:'Chakra Petch','Barlow Condensed',system-ui,sans-serif;--body:'Chakra Petch','DM Sans',system-ui,sans-serif;--mono:'Space Mono','JetBrains Mono',ui-monospace,monospace}
+body{letter-spacing:.01em}
+.top{background:rgba(8,13,24,.96);backdrop-filter:none}
+.logo i{transform:none;background:none;color:var(--lime);outline:2px solid var(--lime);outline-offset:-2px;width:30px;height:28px;font-size:19px}
+.logo b{letter-spacing:.12em;font-size:19px}
+.nav{gap:2px}
+.nav a{padding:7px 4px;border-radius:0;color:#c3cde6;font:700 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:none}
+.nav a::before{content:'[ ';color:var(--lime);white-space:pre}.nav a::after{content:' ]';color:var(--lime);white-space:pre}
+.nav a:hover{color:#fff;background:none;text-decoration:underline;text-underline-offset:6px}
+.nav a.on{color:var(--ink);background:var(--lime);box-shadow:none}.nav a.on::before,.nav a.on::after{color:var(--ink)}
+.bal{border-radius:0;border-color:var(--lime);color:var(--lime);font-family:var(--mono)}.bal::before{border-radius:0;background:var(--lime);transform:rotate(45deg);width:7px;height:7px}
+.btn{border-radius:0;border:0;background:var(--card2);font:700 14px var(--display);letter-spacing:.07em;text-transform:uppercase;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);padding-left:20px;padding-right:20px}
+.btn:hover{background:#24304f}
+.btn.pri{background:var(--lime);color:var(--ink);box-shadow:none}.btn.pri:active{transform:none;box-shadow:none}
+.card,.tw,.sample,.pill,input,select,textarea{border-radius:0!important}
+.card{border-color:var(--bd)}
+h1,h2,h3{letter-spacing:.03em}
+th{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+.num,.mono,.price{font-family:var(--mono)}
+.foot a{font-family:var(--mono);font-size:12px}
+@media(max-width:760px){.nav a{font-size:12px;padding:7px 2px}}
 </style><script src="/ops.js" defer></script></head>
 <body>
 <header class="top"><div class="top-in">
-<a class="logo" href="/"><i>M</i><b>MONEYFRONT</b></a>
-<nav class="nav" aria-label="Main"><a href="/lobby" class=on>Lobby</a><a href="/leaderboard">Leaderboard</a><a href="/create">Create</a><a href="/hideout">Hideout</a><a href="/profile">Profile</a></nav>
-<a class="bal" href="/profile" title="Your Moneyfront balance">0.00 SOL</a>
+<a class="logo" href="/"><i>S</i><b>SOLFRONT</b></a>
+<nav class="nav" aria-label="Main"><a href="/lobby" class=on>Lobby</a><a href="/leaderboard">Leaderboard</a><a href="/create">Create</a><a href="/hideout">Hideout</a><a href="/armory">Armory</a><a href="/premium" style="color:#c6ff3d">Premium</a><a href="/profile">Profile</a></nav>
+<a class="bal" href="/profile" title="Your SolFront balance">0.00 SOL</a>
 </div></header>
 <main>
-<div class="head"><div><h1>Pick your <em>front</em></h1><p class="lede">Every match has a buy-in and up to 25 human players. 92.5% of each buy-in becomes that player's bounty. Conquer a player and their bounty is yours.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><a class="btn pri" href="/game?mp">Join the open match</a><a class="btn" href="/game">Play solo</a></div>
+<div class="head"><div><h1>Pick your <em>front</em></h1><p class="lede">Play free, or open a paid room: everyone puts in the same buy-in and the winner takes the pot after a 7.5% cut. Alliances are allowed; only one nation wins.</p></div><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><a class="btn pri" href="/game?mp">Join the open match</a><a class="btn" href="/game">Play solo</a></div>
 <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="/deposit">Deposit SOL</a><a class="btn pri" href="/game">Practice vs AI</a></div></div>
-<div class="sample">Paid matches open at launch. These listings show how the lobby will look; practice matches against the AI are playable now.</div>
+<section class="card" id="paid" hidden style="margin-bottom:16px;border-top:3px solid var(--lime)"><p class="eyebrow" style="margin:0 0 6px">Play for SOL</p><h2 style="margin:0 0 6px">Open a paid room</h2>
+ <p class="mut" style="margin:0 0 12px">Pick a buy-in, send the link to your friends, press Start when everyone is in. Nobody is charged until the match starts. If the match is cancelled, every buy-in is refunded.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap" id="paidBtns"></div><p class="mut" id="paidBal" style="margin:10px 0 0;font-size:13px"></p></section>
+<div class="sample">The listings below are samples of how public paid lobbies will look. Free matches and practice against the AI are playable now.</div>
 
 <section class="card feat" aria-label="Next match">
  <canvas id="featMap" width="320" height="180" aria-label="Map preview"></canvas>
@@ -120,7 +146,7 @@ foot{display:block}
 <div class="grid matches" id="list"></div>
 <p class="mut" id="msg" role="status" style="margin-top:18px;min-height:22px"></p>
 </main>
-<footer class="foot"><div class="foot-in"><div><a href="/terms">Terms</a><a href="/terms#fair">Fair play</a><a href="/terms#faq">FAQ</a><a href="/math">Game math</a><a href="/settings">Settings</a></div><div>Moneyfront prototype · devnet only · not yet accepting real funds</div></div></footer>
+<footer class="foot"><div class="foot-in"><div><a href="/terms">Terms</a><a href="/terms#fair">Fair play</a><a href="/terms#faq">FAQ</a><a href="/math">Game math</a><a href="/settings">Settings</a></div><div>SolFront prototype · devnet only · not yet accepting real funds</div></div></footer>
 
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -144,13 +170,13 @@ function minimap(cv,seed,nations){
 
 const M=[
  {n:'Iron Delta',s:'Large',b:.5,seats:18,max:25,t:120,cr:'atlas.sol',seed:11},
- {n:'Coral Bay',s:'Small',b:0,seats:9,max:25,t:35,cr:'Moneyfront',seed:3},
- {n:'Shattered Coast',s:'Medium',b:.1,seats:21,max:25,t:64,cr:'Moneyfront',seed:7},
+ {n:'Coral Bay',s:'Small',b:0,seats:9,max:25,t:35,cr:'SolFront',seed:3},
+ {n:'Shattered Coast',s:'Medium',b:.1,seats:21,max:25,t:64,cr:'SolFront',seed:7},
  {n:'Whiteout',s:'Medium',b:1,seats:6,max:25,t:410,cr:'frostbyte',seed:19},
- {n:'Lake Country',s:'Small',b:.1,seats:24,max:25,t:12,cr:'Moneyfront',seed:5},
- {n:'Continent',s:'Large',b:5,seats:4,max:25,t:900,cr:'Moneyfront',seed:23},
+ {n:'Lake Country',s:'Small',b:.1,seats:24,max:25,t:12,cr:'SolFront',seed:5},
+ {n:'Continent',s:'Large',b:5,seats:4,max:25,t:900,cr:'SolFront',seed:23},
  {n:'Thornwall',s:'Medium',b:.5,seats:13,max:25,t:240,cr:'kael.sol',seed:29},
- {n:'The Crossing',s:'Small',b:0,seats:15,max:25,t:80,cr:'Moneyfront',seed:31},
+ {n:'The Crossing',s:'Small',b:0,seats:15,max:25,t:80,cr:'SolFront',seed:31},
  {n:'Twin Seas',s:'Large',b:1,seats:11,max:25,t:520,cr:'mapsmith',seed:37},
 ];
 const start=performance.now();let fb='all',fs='all';
@@ -170,4 +196,8 @@ setInterval(()=>{$$('[data-clock]').forEach(e=>e.textContent=clock(left(M[+e.dat
 
 try{const on=document.querySelector('.nav a.on');if(on&&innerWidth<=760){const n=document.querySelector('.nav');n.scrollLeft=Math.max(0,on.offsetLeft-n.clientWidth/2+on.offsetWidth/2)}}catch(_){}
 </script>
+<script src="/money.js"></script><script>(async()=>{try{const c=await MFM.money('/config');if(c.s!==200||!c.j.on)return;const box=document.getElementById('paid');box.hidden=false;
+ const code=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('');
+ document.getElementById('paidBtns').innerHTML=['0.05','0.1','0.5','1'].map(v=>'<a class="btn pri" href="/game?room='+code()+'&stake='+v+'">'+v+' SOL buy-in</a>').join('')+'<a class="btn" href="/deposit">Deposit</a>';
+ await MFM.ensure();const m=await MFM.chip();if(m.s===200)document.getElementById('paidBal').textContent='Your balance: '+MFM.sol(m.j.lamports)+' SOL'+(m.j.wallet?'':' · link a wallet on the Deposit page first')}catch(_){}})();</script>
 </body></html>

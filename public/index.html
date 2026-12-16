@@ -5,9 +5,9 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Moneyfront</title>
+<title>SolFront</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Rajdhani:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Chakra+Petch:wght@500;600;700&family=Space+Mono:wght@400;700&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Rajdhani:wght@700&display=swap">
 <style>
 :root{--bg:#0b1724;--fg:#eef1e8;--mut:#93a7bb;--card:#11243a;--bd:#23405e;--gold:#b9f55c;--glow:rgba(185,245,92,.12);--ink:#07110d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0)}
 *{box-sizing:border-box;margin:0}
@@ -162,18 +162,36 @@ footer a{color:#b3c2b7}footer a:hover{color:var(--gold)}
 @media(max-width:520px){.lands{grid-template-columns:minmax(0,1fr)}.shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.facts{grid-template-columns:minmax(0,1fr)}.fact{border-right:0;border-bottom:1px solid var(--line)}.fact:last-child{border-bottom:0}.frame .cap{grid-template-columns:minmax(0,1fr)}.frame .n{display:none}.steps li{grid-template-columns:44px minmax(0,1fr)}.steps li::before{font-size:48px}.ledger dd{font-size:22px}}
 @media(max-width:420px){.nav .brand b{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn-play:hover{transform:none}.march,.bob,.wave,.snowf,.train,.train2,.ship,.coin{animation:none}.train{transform:translate(214px,92px)}.train2{transform:translate(118px,164px) rotate(90deg)}.ship{transform:translate(460px,140px)}.march{transform:translateX(150px)}}
+
+/* ---- Terminal header (chosen 15 Dec 2026): labels in lime brackets, Chakra Petch + Space Mono ---- */
+body[data-hs] h1,body[data-hs] .band h2,body[data-hs] .frame h3,body[data-hs] .frame .n,body[data-hs] .fact b,body[data-hs] .land h3,body[data-hs] .ledger h3,body[data-hs] .ledger dd,body[data-hs] .buy b,body[data-hs] .steps li::before,body[data-hs] .steps h3,body[data-hs] .hide h3,body[data-hs] .hide .vault,body[data-hs] .cta-sec h2,body[data-hs] .future summary,body[data-hs] .nav b,body[data-hs] .nav .brand::before,body[data-hs] .nav nav,body[data-hs] .btn-play,body[data-hs] .btn-sec,body[data-hs] .btn-line,body[data-hs] .pill{font-family:var(--hd)}
+body[data-hs] .nav .tag,body[data-hs] .kick{font-family:var(--hm)}
+body[data-hs] .nav nav{gap:6px;font-size:16px;font-weight:700}
+body[data-hs] .nav nav a{height:36px;padding:0 14px;border-bottom:0}
+body[data-hs] .pill{font-size:15px;letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;height:36px}
+body[data-hs] .btn-play,body[data-hs] .btn-sec{text-transform:uppercase;letter-spacing:.06em;font-size:19px}
+/* 4 Terminal: no fill, labels in lime brackets */
+body[data-hs="4"]{--hd:'Chakra Petch',sans-serif;--hm:'Space Mono',monospace}
+body[data-hs="4"] .nav nav{font-family:var(--hm);font-size:13.5px;letter-spacing:.06em;gap:2px}
+body[data-hs="4"] .nav nav a{padding:0 6px}body[data-hs="4"] .nav nav a::before{content:'[ ';color:var(--gold);white-space:pre}body[data-hs="4"] .nav nav a::after{content:' ]';color:var(--gold);white-space:pre}
+body[data-hs="4"] .nav nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:6px}
+body[data-hs="4"] .pill{border-radius:0;background:none;color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);font-family:var(--hm);font-size:13px}
+body[data-hs="4"] .nav .brand::before{transform:none;background:none;color:var(--gold);outline:2px solid var(--gold);outline-offset:-2px}
+body[data-hs="4"] .btn-play,body[data-hs="4"] .btn-sec{border-radius:0;box-shadow:none;font-weight:700}body[data-hs="4"] .btn-sec{border:1px solid var(--gold);color:var(--gold)}
+@media(max-width:1300px) and (min-width:761px){body[data-hs] .nav nav{gap:4px;font-size:14px}body[data-hs] .nav nav a{padding:0 10px}body[data-hs="4"] .nav nav{font-size:12px}}
 </style>
 <script src="/ops.js" defer></script></head>
-<body>
+<body data-hs="4">
 
 <div class="nav">
-<div class="brand"><b>MONEYFRONT</b><span class="tag">PROTOTYPE</span></div>
+<div class="brand"><b>SOLFRONT</b><span class="tag">PROTOTYPE</span></div>
 <nav aria-label="Sections">
 <a href="#how">How it works</a>
 <a href="#terrain">Terrain</a>
 <a href="#economy">Economy</a>
 <a href="#create">Create maps</a>
 <a href="/hideout">Hideout</a>
+<a href="/armory">Armory</a>
 <a href="/lobby">Lobby</a>
 </nav>
 <div class="acts"><a href="/deposit" class="pill">Deposit</a><a href="/login" class="pill">Sign in</a></div>
@@ -309,17 +327,17 @@ footer a{color:#b3c2b7}footer a:hover{color:var(--gold)}
 <section class="band" style="padding-top:60px;padding-bottom:60px"><div class="in">
 <details class="future">
 <summary>Planned: real bounties, fees and creator rewards</summary>
-<p>Multiplayer matches are live as free test games. Nothing on this site handles real money yet. The plan is a SOL buy-in for each match: 7.5% of it would be taken as fees (2.5% to the people who made the map, 5% to Moneyfront) and the other 92.5% would become the player's bounty, which goes to whoever eliminates them. The winner would collect the remaining pot. None of that is switched on.</p>
+<p>Multiplayer matches are live as free test games. Nothing on this site handles real money yet. The plan is a SOL buy-in for each match: 7.5% of it would be taken as fees (2.5% to the people who made the map, 5% to SolFront) and the other 92.5% would become the player's bounty, which goes to whoever eliminates them. The winner would collect the remaining pot. None of that is switched on.</p>
 </details>
 </div></section>
 
-<footer><span>Moneyfront · Prototype · Play money only</span><a href="/math">Game math</a><a href="/fair">Provably fair</a><a href="/hideout">Hideout</a><a href="/terms">Terms</a></footer>
+<footer><span>SolFront · Prototype · Play money only</span><a href="/math">Game math</a><a href="/fair">Provably fair</a><a href="/hideout">Hideout</a><a href="/terms">Terms</a></footer>
 
 <script src="/config.js"></script>
 <script>(function(){var u=window.MF_COMMUNITY||'';if(!/^https:\/\//.test(u))return;document.querySelectorAll('.hero-btns').forEach(function(b){var l=document.createElement('a');l.className='btn-play';l.href=u;l.target='_blank';l.rel='noopener';l.textContent='Join the community';l.style.cssText='background:#5865f2;color:#fff';var sec=b.querySelector('.btn-sec');b.insertBefore(l,sec)})})();</script>
 <script>
 // Steam edition: no SOL, no wallet, no bounty talk.
-if(window.MF_EDITION==='steam'){document.querySelectorAll('.nav .acts .pill,.nav .tag').forEach(e=>e.remove());const f=document.querySelector('.future');if(f)f.closest('section').remove();const l=document.querySelector('.lead');if(l)l.textContent='Claim land, grow your army and outlast every rival. AI nations never attack you: conquer them for the gold that pays for cities, ports and missiles. Win matches to earn Credits and unlock skins for your nation.';const e=document.querySelector('.eyebrow');if(e)e.textContent='Territory · Strategy · Conquest';document.querySelectorAll('footer a[href="/terms"]').forEach(a=>a.remove());const fs=document.querySelector('footer span');if(fs)fs.textContent='Moneyfront';const fn=document.querySelector('.ledger .fine');if(fn)fn.textContent='Gold is match money. It resets every match.'}
+if(window.MF_EDITION==='steam'){document.querySelectorAll('.nav .acts .pill,.nav .tag').forEach(e=>e.remove());const f=document.querySelector('.future');if(f)f.closest('section').remove();const l=document.querySelector('.lead');if(l)l.textContent='Claim land, grow your army and outlast every rival. AI nations never attack you: conquer them for the gold that pays for cities, ports and missiles. Win matches to earn Credits and unlock skins for your nation.';const e=document.querySelector('.eyebrow');if(e)e.textContent='Territory · Strategy · Conquest';document.querySelectorAll('footer a[href="/terms"]').forEach(a=>a.remove());const fs=document.querySelector('footer span');if(fs)fs.textContent='SolFront';const fn=document.querySelector('.ledger .fine');if(fn)fn.textContent='Gold is match money. It resets every match.'}
 </script>
 <script>
 // Hero background: clean terrain map computed at screen resolution

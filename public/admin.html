@@ -1,129 +1,290 @@
 <!doctype html>
-<html lang="en"><head>
-
-
+<html lang="en">
+<head>
 <meta charset="utf-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Moneyfront Admin</title>
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · SolFront</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap">
 <style>
-/* Moneyfront site system: dark field, lime signal colour, condensed display type. */
-:root{--bg:#0b1724;--bg2:#0e1d2e;--card:#11243a;--card2:#162c46;--bd:#23405e;--fg:#eef1e8;--mut:#93a7bb;--lime:#b9f55c;--ink:#07110d;--gold:#ffd34d;--red:#ff8a7a;--sea:#5fb3e8;--violet:#b49cff;
- --display:'Barlow Condensed',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
+:root{--bg:#080d18;--pan:#101a30;--pan2:#1a2440;--bd:#1f2a44;--fg:#e9eefc;--mut:#8fa0c6;--lime:#c6ff3d;--ink:#0b1220;--red:#ff8a7a;--amber:#ffd24a;--disp:'Chakra Petch',system-ui,sans-serif;--num:'Space Mono',ui-monospace,monospace}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);display:flex;flex-direction:column}
-a{color:inherit}
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(11,23,36,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--bg)}
-.top-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:22px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
-.logo i{width:32px;height:32px;background:var(--lime);color:var(--ink);display:grid;place-items:center;font:900 22px var(--display);font-style:normal;transform:skewX(-8deg)}
-.logo b{font:700 21px var(--display);letter-spacing:.06em}
-.nav{display:flex;gap:4px;justify-content:center;min-width:0;overflow-x:auto;scrollbar-width:none}
-.nav a{padding:7px 12px;border-radius:8px;color:var(--mut);text-decoration:none;font-weight:500;white-space:nowrap}
-.nav a:hover{color:var(--fg);background:rgba(255,255,255,.04)}
-.nav a.on{color:var(--fg);background:rgba(185,245,92,.1);box-shadow:inset 0 -2px 0 var(--lime)}
-.bal{justify-self:end;display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--bd);border-radius:20px;font:600 13px var(--mono);white-space:nowrap;text-decoration:none}
-.bal::before{content:'';width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,#9945ff,#14f195)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:9px;border:1px solid var(--bd);background:transparent;color:var(--fg);font:600 14px var(--body);cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s,transform .1s}
-.btn:hover{border-color:var(--lime);background:rgba(185,245,92,.06)}
-.btn.pri{background:var(--lime);color:var(--ink);border-color:var(--lime);font-weight:700;box-shadow:0 3px 0 #6f9a2c}
-.btn.pri:active{transform:translateY(2px);box-shadow:0 1px 0 #6f9a2c}
-.btn.pri:hover{filter:brightness(1.07)}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
-main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding-block:36px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.eyebrow{font:500 15px var(--body);color:var(--mut);margin:0 0 6px}
-h1{font:900 clamp(38px,6vw,62px)/.95 var(--display);text-transform:uppercase;margin:0;text-wrap:balance}
-h1 em{font-style:normal;color:inherit}
-h2{font:800 26px/1.05 var(--display);text-transform:uppercase;margin:0 0 12px;letter-spacing:.01em}
-.lede{color:var(--mut);max-width:64ch;margin:10px 0 0}
-.head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:20px;min-width:0}
-.lbl{font:500 13px var(--body);color:var(--mut);margin:0 0 6px}
-.num{font:800 34px/1 var(--display);font-variant-numeric:tabular-nums}
-.mono{font-family:var(--mono);font-size:13px}
-.mut{color:var(--mut)}
-.grid{display:grid;gap:16px}
-.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
-table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
-th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--bd);white-space:nowrap}
-th{font:500 13px var(--body);color:var(--mut);background:var(--bg2)}
-tr:last-child td{border-bottom:0}
-td.r,th.r{text-align:right}
-.pill{display:inline-flex;align-items:center;gap:6px;font:700 10.5px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:20px;white-space:nowrap}
-.pill.ok{background:rgba(185,245,92,.12);color:var(--lime)}.pill.warn{background:rgba(255,211,77,.12);color:var(--gold)}.pill.bad{background:rgba(255,138,122,.12);color:var(--red)}.pill.info{background:rgba(95,179,232,.12);color:var(--sea)}
-.sample{display:flex;gap:10px;align-items:center;padding:10px 14px;border:1px dashed rgba(255,211,77,.4);border-radius:10px;color:#e6dbb0;font-size:13px;margin-bottom:22px;background:rgba(255,211,77,.04)}
-.sample::before{content:'Sample data';font:700 11px var(--body);color:var(--ink);background:var(--gold);padding:3px 7px;border-radius:4px;flex-shrink:0}
-.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
-.seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;padding:3px;gap:2px;background:var(--bg2);flex-wrap:wrap}
-.seg button{border:0;background:transparent;color:var(--mut);font:600 13px var(--body);padding:7px 13px;border-radius:7px;cursor:pointer}
-.seg button.on{background:var(--card2);color:var(--fg);box-shadow:inset 0 0 0 1px var(--bd)}
-input[type=text],input[type=number],select,textarea{background:var(--bg2);border:1px solid var(--bd);color:var(--fg);border-radius:9px;padding:10px 12px;font:500 14px var(--body);width:100%}
-foot{display:block}
-.foot{border-top:1px solid var(--bd);color:var(--mut);font-size:12.5px}
-.foot-in{max-width:1240px;margin:0 auto;display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;padding-block:18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.foot a{color:var(--mut);text-decoration:none;margin-right:16px}.foot a:hover{color:var(--fg)}
-@media(max-width:760px){.top-in{grid-template-columns:1fr auto;gap:8px 12px;padding-block:10px 8px}.nav{grid-column:1/-1;grid-row:2;justify-content:flex-start;gap:2px;margin-inline:-4px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.nav a{padding:7px 9px;font-size:14px}.logo b{font-size:18px}.logo i{width:28px;height:28px;font-size:19px}.bal{padding:5px 10px;font-size:12px}.sample{flex-direction:column;align-items:flex-start;gap:8px}main{padding-block:24px 48px}}
-@media(max-width:400px){.nav a{padding:7px 7px;font-size:13.5px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-
-.k5{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:22px}
-.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-bottom:22px}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lime);margin-right:6px;box-shadow:0 0 0 3px rgba(185,245,92,.2)}
-.pos{color:var(--lime)}.neg{color:var(--red)}
-.btn.sm{padding:5px 10px;font-size:12.5px}
-@media(max-width:1000px){.k5{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
-</style><script src="/ops.js" defer></script></head>
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:15px/1.5 var(--disp)}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--lime)}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 20px;background:rgba(8,13,24,.96);border-bottom:1px solid var(--bd)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--fg);font:700 18px var(--disp);letter-spacing:.12em}
+.logo i{width:28px;height:26px;display:grid;place-items:center;outline:2px solid var(--lime);color:var(--lime);font:700 18px var(--disp);font-style:normal}
+.tabs{display:flex;gap:2px;flex-wrap:wrap;flex:1}
+.tabs button{min-height:44px;padding:0 6px;border:0;background:none;cursor:pointer;font:700 13px var(--num);letter-spacing:.08em;text-transform:uppercase;color:#c3cde6}
+.tabs button::before{content:'[ ';color:var(--lime);white-space:pre}.tabs button::after{content:' ]';color:var(--lime);white-space:pre}
+.tabs button[aria-selected=true]{color:var(--ink);background:var(--lime)}.tabs button[aria-selected=true]::before,.tabs button[aria-selected=true]::after{color:var(--ink)}
+.tabs button:hover{color:#fff;text-decoration:underline;text-underline-offset:5px}.tabs button[aria-selected=true]:hover{color:var(--ink)}
+.stat{font:400 12px var(--num);color:var(--mut)}.stat b{color:var(--lime);font-weight:700}
+main{max-width:1500px;margin:0 auto;padding:22px 20px 60px}
+h1{margin:0 0 4px;font:700 30px/1.1 var(--disp);letter-spacing:.04em;text-transform:uppercase}
+h2{margin:26px 0 10px;font:700 18px var(--disp);letter-spacing:.08em;text-transform:uppercase}
+p.sub{margin:0 0 18px;color:var(--mut);max-width:80ch}
+.grid{display:grid;gap:10px}.k{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.card{background:var(--pan);padding:14px 16px;min-width:0}
+.card small{display:block;font:400 11px var(--num);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.card b{display:block;font:700 28px/1.15 var(--num);margin-top:4px}.card b.warn{color:var(--amber)}.card b.bad{color:var(--red)}.card b.ok{color:var(--lime)}
+.tw{overflow-x:auto;background:var(--pan)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--bd);white-space:nowrap;vertical-align:middle}
+th{font:400 11px var(--num);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);border-top:0}
+td.n,th.n{text-align:right;font-family:var(--num);font-size:13px}td.w{white-space:normal;min-width:220px}
+.mono{font-family:var(--num);font-size:12.5px}.mut{color:var(--mut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 14px;border:0;background:var(--pan2);cursor:pointer;font:700 13px var(--disp);letter-spacing:.08em;text-transform:uppercase;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.btn:hover{background:#24304f}.btn.pri{background:var(--lime);color:var(--ink)}.btn.bad{background:#4a1f24;color:#ffc4bb}.btn.bad:hover{background:#63272d}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.tabs button:focus-visible,input:focus-visible,select:focus-visible,.sw:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+input[type=text],input[type=password],input[type=number],select{min-height:38px;padding:0 10px;background:#0b1322;border:1px solid var(--bd);font:400 13px var(--num);min-width:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-block;padding:2px 8px;font:700 11px var(--num);letter-spacing:.06em;text-transform:uppercase}
+.pill.ok{background:rgba(198,255,61,.14);color:var(--lime)}.pill.warn{background:rgba(255,210,74,.14);color:var(--amber)}.pill.bad{background:rgba(255,138,122,.16);color:var(--red)}.pill.off{background:var(--pan2);color:var(--mut)}
+.flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+.flag{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;background:var(--pan);padding:14px 16px}
+.flag b{font:700 16px var(--disp);letter-spacing:.04em}.flag p{grid-column:1;margin:0;color:var(--mut);font-size:13px}.flag.off{box-shadow:inset 3px 0 0 var(--red)}
+.sw{grid-row:1/3;grid-column:2;width:64px;height:32px;border:0;cursor:pointer;background:#3a2428;position:relative;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.sw::after{content:'OFF';position:absolute;inset:0;display:grid;place-items:center;font:700 11px var(--num);color:#ffc4bb}
+.sw[aria-checked=true]{background:var(--lime)}.sw[aria-checked=true]::after{content:'ON';color:var(--ink)}
+.sw.cau[aria-checked=true]{background:var(--amber)}
+.live{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:12px;align-items:start}
+@media(max-width:1000px){.live{grid-template-columns:minmax(0,1fr)}}
+.view{background:#05080f;position:relative}.view canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.view .cap{position:absolute;left:10px;top:10px;background:rgba(8,13,24,.86);padding:6px 10px;font:700 12px var(--num)}
+.sc{display:inline-block;min-width:40px;text-align:center;padding:2px 6px;font:700 12px var(--num)}
+.sc.s0{background:var(--pan2);color:var(--mut)}.sc.s1{background:rgba(255,210,74,.16);color:var(--amber)}.sc.s2{background:rgba(255,138,122,.2);color:var(--red)}
+i.sq{display:inline-block;width:10px;height:10px;margin-right:7px;transform:skewX(-14deg);vertical-align:baseline}
+#gate{max-width:420px;margin:12vh auto;background:var(--pan);padding:26px}
+#say{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;background:var(--lime);color:var(--ink);padding:9px 18px;font:700 13px var(--num);max-width:calc(100vw - 24px)}
+#say.bad{background:#63272d;color:#ffd9d3}
+.mapgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}.mapc{background:var(--pan);display:flex;flex-direction:column}.mapc canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#05080f}.mapc .in{padding:12px 14px;display:flex;flex-direction:column;gap:8px}.mapc b{font:700 17px var(--disp)}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px}dl.kv dt{color:var(--mut);font:400 11px/1.9 var(--num);letter-spacing:.1em;text-transform:uppercase}dl.kv dd{margin:0}
+</style>
+</head>
 <body>
-<header class="top"><div class="top-in">
-<a class="logo" href="/"><i>M</i><b>MONEYFRONT</b></a>
-<nav class="nav" aria-label="Main"><a href="/lobby">Lobby</a><a href="/leaderboard">Leaderboard</a><a href="/create">Create</a><a href="/hideout">Hideout</a><a href="/profile">Profile</a></nav>
-<a class="bal" href="/profile" title="Your Moneyfront balance">0.00 SOL</a>
-</div></header>
-<main>
-<div class="head"><div><p class="eyebrow">Internal admin page</p><h1>Operations</h1><p class="lede">Live matches, money in and out, and accounts that need a look.</p></div>
-<span class="pill ok" style="font-size:12px;padding:6px 12px"><span class="dot"></span>All systems normal</span></div>
-<div class="sample">This page will need admin sign-in and live server data before launch. These figures show the layout.</div>
-<div class="grid k5">
- <div class="card"><p class="lbl">Live matches</p><div class="num">14</div></div>
- <div class="card"><p class="lbl">Players in matches</p><div class="num">286</div></div>
- <div class="card"><p class="lbl">SOL in escrow</p><div class="num">41.8</div></div>
- <div class="card"><p class="lbl">Fees today (5%)</p><div class="num pos">3.62</div></div>
- <div class="card"><p class="lbl">Creator pool today</p><div class="num">1.81</div></div>
-</div>
-<div class="two">
- <section><h2>Live matches</h2><div class="tw"><table><thead><tr><th>Match</th><th>Map</th><th class="r">Buy-in</th><th class="r">Players</th><th class="r">Running</th><th class="r">Leader</th><th></th></tr></thead><tbody>
-  <tr><td class="mono">#20447</td><td>Iron Delta</td><td class="r mono">0.5</td><td class="r mono">25/25</td><td class="r mono">18:04</td><td class="r">atlas.sol · 41%</td><td><button class="btn sm" type="button">Watch</button></td></tr>
-  <tr><td class="mono">#20446</td><td>Whiteout</td><td class="r mono">1</td><td class="r mono">22/25</td><td class="r mono">09:51</td><td class="r">kael · 19%</td><td><button class="btn sm" type="button">Watch</button></td></tr>
-  <tr><td class="mono">#20445</td><td>Lake Country</td><td class="r mono">0.1</td><td class="r mono">25/25</td><td class="r mono">27:33</td><td class="r">Vanta · 66%</td><td><button class="btn sm" type="button">Watch</button></td></tr>
-  <tr><td class="mono">#20444</td><td>Continent</td><td class="r mono">5</td><td class="r mono">9/25</td><td class="r mono">lobby</td><td class="r mut">–</td><td><button class="btn sm" type="button">Watch</button></td></tr>
- </tbody></table></div></section>
- <section><h2>Flagged accounts</h2><div class="tw"><table><thead><tr><th>Player</th><th>Reason</th><th></th></tr></thead><tbody>
-  <tr><td>ghostfleet</td><td><span class="pill bad">Same device as 2 others</span></td><td><button class="btn sm" type="button">Review</button></td></tr>
-  <tr><td>nullpoint</td><td><span class="pill warn">Click rate 31/s</span></td><td><button class="btn sm" type="button">Review</button></td></tr>
-  <tr><td>Brask</td><td><span class="pill warn">Fed bounties 4×</span></td><td><button class="btn sm" type="button">Review</button></td></tr>
- </tbody></table></div></section>
-</div>
-<h2>Money movements</h2>
-<div class="tw"><table><thead><tr><th>Time</th><th>Type</th><th>Player</th><th class="r">Amount</th><th>Transaction</th><th>Status</th></tr></thead><tbody>
- <tr><td class="mut">10:31</td><td>Deposit</td><td>atlas.sol</td><td class="r mono pos">+2.00</td><td class="mono mut">4hX9…qL2a</td><td><span class="pill ok">Confirmed</span></td></tr>
- <tr><td class="mut">10:27</td><td>Withdrawal</td><td>kael</td><td class="r mono neg">−4.62</td><td class="mono mut">9pTe…Wd71</td><td><span class="pill ok">Sent</span></td></tr>
- <tr><td class="mut">10:22</td><td>Deposit</td><td>frostbyte</td><td class="r mono pos">+0.50</td><td class="mono mut">2Ksm…Vb0e</td><td><span class="pill warn">Pending</span></td></tr>
- <tr><td class="mut">10:15</td><td>Creator payout</td><td>mapsmith</td><td class="r mono neg">−0.84</td><td class="mono mut">7Qaz…Nn3k</td><td><span class="pill ok">Sent</span></td></tr>
-</tbody></table></div>
+<header class="top">
+ <a class="logo" href="/"><i>S</i>ADMIN</a>
+ <div class="tabs" role="tablist" aria-label="Admin sections">
+  <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+  <button role="tab" data-tab="features" aria-selected="false">Features</button>
+  <button role="tab" data-tab="live" aria-selected="false">Live matches</button>
+  <button role="tab" data-tab="players" aria-selected="false">Players</button>
+  <button role="tab" data-tab="bans" aria-selected="false">Bans</button>
+  <button role="tab" data-tab="maps" aria-selected="false">Maps</button>
+  <button role="tab" data-tab="money" aria-selected="false">Money</button>
+  <button role="tab" data-tab="matches" aria-selected="false">Match review</button>
+  <button role="tab" data-tab="log" aria-selected="false">Admin log</button>
+ </div>
+ <span class="stat" id="stat" aria-live="off"></span>
+</header>
+
+<section id="gate" hidden>
+ <h1>Admin key</h1>
+ <p class="sub">Enter the key set as ADMIN_KEY on the server. It is kept for this browser tab only.</p>
+ <form id="gateForm" class="row"><label for="key" class="mut" style="width:100%">Admin key</label><input id="key" type="password" autocomplete="off" style="flex:1"><button class="btn pri">Open</button></form>
+ <p id="gateMsg" class="mut" role="status" style="margin:12px 0 0"></p>
+</section>
+
+<main id="app" hidden>
+<!-- Overview -->
+<section data-pane="overview">
+ <h1>Overview</h1><p class="sub">The server right now. Refreshes every five seconds.</p>
+ <div class="grid k" id="cards"></div>
+ <h2>Message to everyone in a match</h2>
+ <form class="row" id="bcForm"><label for="bcText" class="mut">Message</label><input id="bcText" type="text" maxlength="200" style="flex:1;min-width:220px" placeholder="Server restart in 5 minutes"><button class="btn">Send to all matches</button></form>
+ <h2>Visitors, last 7 days</h2><div class="tw"><table id="funnel"></table></div>
+ <h2>Recent errors</h2><div class="tw"><table id="errors"></table></div>
+</section>
+<!-- Features -->
+<section data-pane="features" hidden>
+ <h1>Features</h1><p class="sub">Each switch takes effect at once, with no restart, and the server enforces it. A red edge marks a switch that is not at its normal setting.</p>
+ <div id="flagGroups"></div>
+ <h2>Notice text</h2>
+ <p class="sub">Shown on every page while maintenance mode is on, and to anyone who tries to join.</p>
+ <form class="row" id="noticeForm"><label for="noticeText" class="mut">Notice</label><input id="noticeText" type="text" maxlength="200" style="flex:1;min-width:220px" placeholder="Back at 18:00 UTC"><button class="btn">Save notice</button></form>
+</section>
+<!-- Live -->
+<section data-pane="live" hidden>
+ <h1>Live matches</h1><p class="sub">Every lobby and running match. Pick one to watch it and see each seat’s bot score.</p>
+ <div class="tw"><table id="rooms"></table></div>
+ <div id="watch" hidden>
+  <h2 id="watchTitle"></h2>
+  <div class="live">
+   <div><div class="view"><canvas id="cv" width="720" height="450" role="img" aria-label="Live map of the match"></canvas><div class="cap" id="cap"></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn bad" id="endBtn">Stop this match</button><button class="btn" id="unwatch">Close view</button><span class="mut mono" id="viewNote"></span></div></div>
+   <div class="tw"><table id="seats"></table></div>
+  </div>
+ </div>
+</section>
+<!-- Players -->
+<section data-pane="players" hidden>
+ <h1>Players</h1><p class="sub">Accounts on this server, newest first. Search by name or account id.</p>
+ <form class="row" id="findForm"><label for="q" class="mut">Search</label><input id="q" type="text" maxlength="40" style="flex:1;min-width:200px"><button class="btn">Search</button></form>
+ <div class="tw" style="margin-top:12px"><table id="accts"></table></div>
+ <div id="acctBox" hidden><h2 id="acctTitle"></h2><div class="card"><dl class="kv" id="acctKv"></dl>
+  <form class="row" id="grantForm" style="margin-top:14px"><label for="grantN" class="mut">Give Credits</label><input id="grantN" type="number" value="1000000" min="-10000000" max="10000000" step="1000" style="width:150px"><button class="btn">Give Credits</button><span class="mut" style="font-size:13px">Recorded in the account history and the admin log. A minus number takes Credits away.</span></form>
+  <form class="row" id="banForm" style="margin-top:14px"><label for="banReason" class="mut">Reason</label><input id="banReason" type="text" maxlength="120" style="flex:1;min-width:180px"><label for="banHours" class="mut">Length</label><select id="banHours"><option value="24">1 day</option><option value="168">7 days</option><option value="720">30 days</option><option value="0">Permanent</option></select><button class="btn bad" id="banBtn">Ban account</button></form></div>
+  <h2>Account history</h2><div class="tw"><table id="ledger"></table></div></div>
+</section>
+<!-- Bans -->
+<section data-pane="bans" hidden>
+ <h1>Bans</h1><p class="sub">A banned account or address cannot join matches or use its account. Banning removes it from any match it is in.</p>
+ <form class="row" id="ipForm"><label for="ipVal" class="mut">Ban an address</label><input id="ipVal" type="text" maxlength="60" placeholder="203.0.113.7"><input id="ipReason" type="text" maxlength="120" placeholder="Reason" aria-label="Reason" style="flex:1;min-width:160px"><select id="ipHours" aria-label="Length"><option value="24">1 day</option><option value="168">7 days</option><option value="720">30 days</option><option value="0">Permanent</option></select><button class="btn bad">Ban address</button></form>
+ <div class="tw" style="margin-top:12px"><table id="banList"></table></div>
+</section>
+<!-- Maps -->
+<section data-pane="maps" hidden>
+ <h1>Community maps</h1><p class="sub">Maps players sent for review. An approved map joins the public rotation with its maker’s name. Private maps that players only use with friends are not listed.</p>
+ <div class="mapgrid" id="mapGrid"></div>
+</section>
+<!-- Matches -->
+<section data-pane="matches" hidden>
+ <h1>Match review</h1><p class="sub">The 40 newest finished matches. Commands per minute above about 150 for a whole match is worth a look. Replay opens the public record.</p>
+ <div class="tw"><table id="matchList"></table></div>
+</section>
+<!-- Log -->
+<section data-pane="money" hidden>
+ <div class="card"><h2>Real-SOL status</h2><p class="mut" id="mnState"></p><div class="kpis" id="mnKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px"></div>
+ <p class="mut" style="margin-top:10px">The server never holds a wallet key. To pay a withdrawal, send the exact amount from the treasury wallet to the address shown, then paste the transaction signature here. The server checks it on chain before closing the request.</p></div>
+ <div class="card"><h2>Withdrawals waiting</h2><div id="mnOpen"></div></div>
+</section>
+<section data-pane="log" hidden>
+ <h1>Admin log</h1><p class="sub">The last 100 admin actions, including automatic bot-guard kicks.</p>
+ <div class="tw"><table id="logList"></table></div>
+</section>
 </main>
-<footer class="foot"><div class="foot-in"><div><a href="/terms">Terms</a><a href="/terms#fair">Fair play</a><a href="/terms#faq">FAQ</a><a href="/math">Game math</a><a href="/settings">Settings</a></div><div>Moneyfront prototype · devnet only · not yet accepting real funds</div></div></footer>
+<div id="say" role="status" hidden></div>
 
 <script>
+(function(){
+'use strict';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'k':String(Math.round(n));
-const sol=n=>(Math.round(n*1000)/1000).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3})+' SOL';
-try{const b=parseFloat(localStorage.getItem('mf_bal'));if(b>=0)document.querySelector('.bal').textContent=sol(b)}catch(_){}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':String(Math.round(n));
+const when=t=>t?new Date(t).toLocaleString([], {month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'–';
+const dur=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const col=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#888888';
+let KEY='';try{KEY=sessionStorage.getItem('mf_admin')||''}catch(_){}
+let sayT=0;function say(t,bad){const e=$('#say');e.textContent=t;e.className=bad?'bad':'';e.hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>{e.hidden=true},3500)}
+async function api(path,body){
+ const r=await fetch('/api/admin'+path,{method:body===undefined?'GET':'POST',headers:Object.assign({'Content-Type':'application/json'},KEY?{Authorization:'Bearer '+KEY}:{}),body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});
+ let j={};try{j=await r.json()}catch(_){}
+ if(r.status===401||r.status===503||r.status===429){gate(j.error||'Enter the admin key.');throw new Error('auth')}
+ if(!r.ok)throw new Error(j.error||'The server refused that.');
+ return j}
+const run=(p,ok)=>p.then(r=>{if(ok)say(typeof ok==='function'?ok(r):ok);refresh();return r}).catch(e=>{if(e.message!=='auth')say(e.message,true)});
+function gate(msg){$('#app').hidden=true;$('#gate').hidden=false;$('#gateMsg').textContent=msg||'';$('#key').focus()}
+$('#gateForm').addEventListener('submit',e=>{e.preventDefault();KEY=$('#key').value.trim();try{sessionStorage.setItem('mf_admin',KEY)}catch(_){}$('#key').value='';start()});
 
-try{const on=document.querySelector('.nav a.on');if(on&&innerWidth<=760){const n=document.querySelector('.nav');n.scrollLeft=Math.max(0,on.offsetLeft-n.clientWidth/2+on.offsetWidth/2)}}catch(_){}
+// ---- tabs ----
+let tab='overview';
+function show(t){tab=t;$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false'));$$('[data-pane]').forEach(p=>{p.hidden=p.dataset.pane!==t});try{history.replaceState(null,'','#'+t)}catch(_){}refresh()}
+$$('.tabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+
+// ---- overview ----
+async function overview(){
+ const o=await api('/overview');
+ $('#stat').innerHTML='<b>'+o.matches+'</b> matches · <b>'+o.playersInMatches+'</b> playing · tick '+o.tickAvgMs+' ms';
+ if(tab!=='overview')return;
+ const c=(l,v,k)=>'<div class="card"><small>'+l+'</small><b class="'+(k||'')+'">'+esc(v)+'</b></div>';
+ $('#cards').innerHTML=c('Running matches',o.matches)+c('Players in matches',o.playersInMatches)+c('Open lobbies',o.lobbies)+c('Waiting in lobbies',o.playersWaiting)+c('Flagged seats',o.flagged,o.flagged?'warn':'')+c('Active bans',o.bans)+c('Maps to review',o.mapsInReview,o.mapsInReview?'warn':'')+c('Switches changed',o.flagsOff,o.flagsOff?'warn':'')+c('Accounts',fmt(o.accounts))+c('New accounts, 24h',o.accountsToday)+c('Stored matches',o.matchesStored)+c('Tick average',o.tickAvgMs+' ms',o.tickAvgMs>40?'bad':'ok')+c('Tick worst',o.tickMaxMs+' ms',o.tickMaxMs>100?'warn':'')+c('Memory',o.memoryMb+' MB')+c('Up for',dur(o.uptime/60)+' h');
+ const days=Object.keys(o.funnel).sort().reverse();
+ $('#funnel').innerHTML='<thead><tr><th>Day</th>'+o.steps.map(s=>'<th class="n">'+esc(s.replace('_',' '))+'</th>').join('')+'</tr></thead><tbody>'+(days.length?days.map(d=>'<tr><td class="mono">'+esc(d)+'</td>'+o.steps.map(s=>'<td class="n">'+(o.funnel[d][s]||0)+'</td>').join('')+'</tr>').join(''):'<tr><td class="mut" colspan="9">No visits recorded yet.</td></tr>')+'</tbody>';
+ $('#errors').innerHTML='<thead><tr><th>When</th><th>Where</th><th>Message</th></tr></thead><tbody>'+(o.errors.length?o.errors.map(e=>'<tr><td class="mono">'+esc(when(Date.parse(e.at)))+'</td><td>'+esc(e.where)+'</td><td class="w mono">'+esc(e.msg)+'</td></tr>').join(''):'<tr><td class="mut" colspan="3">No errors since the server started.</td></tr>')+'</tbody>'}
+$('#bcForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#bcText').value.trim();if(!t)return;run(api('/broadcast',{text:t}),r=>'Sent to '+r.reached+' players.');$('#bcText').value=''});
+
+// ---- features ----
+async function features(){
+ const f=await api('/flags'),groups={};for(const x of f.flags)(groups[x.group]||(groups[x.group]=[])).push(x);
+ $('#flagGroups').innerHTML=Object.keys(groups).map(g=>'<h2>'+esc(g)+'</h2><div class="flags">'+groups[g].map(x=>{const normal=x.on===x.d;return'<div class="flag'+(normal?'':' off')+'"><b id="fl-'+x.key+'">'+esc(x.label)+'</b><button class="sw'+(x.key==='maintenance'?' cau':'')+'" role="switch" aria-checked="'+x.on+'" aria-labelledby="fl-'+x.key+'" data-flag="'+x.key+'"></button><p>'+esc(x.help)+'</p></div>'}).join('')+'</div>').join('');
+ if(document.activeElement!==$('#noticeText'))$('#noticeText').value=f.notice||''}
+$('#flagGroups').addEventListener('click',e=>{const b=e.target.closest('[data-flag]');if(!b)return;const on=b.getAttribute('aria-checked')!=='true',name=$('#fl-'+b.dataset.flag).textContent;
+ if(b.dataset.flag==='maintenance'&&on&&!confirm('Turn maintenance mode on? Open lobbies close and nobody can start a match.'))return;
+ run(api('/flags',{key:b.dataset.flag,on}),name+' is now '+(on?'on':'off')+'.')});
+$('#noticeForm').addEventListener('submit',e=>{e.preventDefault();run(api('/notice',{text:$('#noticeText').value}),'Notice saved.')});
+
+// ---- live ----
+let watching='',terr=null,dim=null,terrFor='';
+const scoreCell=b=>'<span class="sc s'+(b.score>=80?2:b.score>=40?1:0)+'" title="'+esc(b.why.join('; ')||'Nothing unusual')+'">'+b.score+'</span>';
+async function live(){
+ const rs=await api('/rooms');
+ $('#rooms').innerHTML='<thead><tr><th>Room</th><th>Type</th><th>State</th><th>Map</th><th class="n">Players</th><th class="n">Time</th><th class="n">Top bot score</th><th></th></tr></thead><tbody>'+(rs.length?rs.map(r=>{const top=Math.max(0,...r.players.map(p=>p.bot.score));return'<tr><td class="mono">'+esc(r.code)+'</td><td>'+(r.public?'Public':'Private')+'</td><td><span class="pill '+(r.phase==='play'?'ok':r.phase==='lobby'?'off':'warn')+'">'+esc(r.phase==='lobby'&&r.startsIn?'starts in '+r.startsIn+'s':r.phase)+'</span></td><td>'+esc(r.map||'–')+'</td><td class="n">'+r.players.filter(p=>p.online).length+' / '+r.players.length+'</td><td class="n">'+dur(r.seconds)+'</td><td class="n">'+scoreCell({score:top,why:[]})+'</td><td><button class="btn" data-watch="'+esc(r.code)+'">'+(watching===r.code?'Watching':'Watch')+'</button></td></tr>'}).join(''):'<tr><td class="mut" colspan="8">No lobbies or matches right now.</td></tr>')+'</tbody>';
+ if(watching)await view()}
+function unpack(a,n){const o=new Uint8Array(n);let i=0;for(let k=0;k<a.length;k+=2){o.fill(a[k],i,i+a[k+1]);i+=a[k+1]}return o}
+async function view(){
+ let s;try{s=await api('/room/'+watching+'/state'+(terrFor!==watching?'?terr=1':''))}catch(e){if(e.message!=='auth'){watching='';$('#watch').hidden=true;say('That match has ended.',true)}return}
+ $('#watch').hidden=false;const r=s.room;$('#watchTitle').textContent='Room '+r.code+' · '+(r.map||'lobby');
+ $('#seats').innerHTML='<thead><tr><th>Seat</th><th class="n">Land</th><th class="n">Bot score</th><th>Why</th><th>Address</th><th></th></tr></thead><tbody>'+r.players.map(p=>'<tr><td><i class="sq" style="background:'+col(p.col)+'"></i>'+esc(p.name)+(p.online?'':' <span class="pill off">away</span>')+(p.kicked?' <span class="pill bad">removed</span>':'')+(p.alive===false?' <span class="pill off">out</span>':'')+'</td><td class="n">'+(p.share==null?'–':p.share+'%')+'</td><td class="n">'+scoreCell(p.bot)+'</td><td class="w mut">'+esc(p.bot.why.join('; ')||(p.bot.n+' commands, nothing unusual'))+'</td><td class="mono">'+esc(p.ip)+'</td><td><div class="row"><button class="btn" data-kick="'+p.seat+'"'+(p.kicked?' disabled':'')+'>Remove</button>'+(p.acct?'<button class="btn bad" data-banacct="'+esc(p.acct)+'" data-name="'+esc(p.name)+'">Ban account</button>':'')+(p.ip?'<button class="btn bad" data-banip="'+esc(p.ip)+'">Ban address</button>':'')+'</div></td></tr>').join('')+'</tbody>';
+ const cv=$('#cv'),cx=cv.getContext('2d');
+ if(!s.W){$('#cap').textContent='Lobby: '+r.players.length+' waiting';cx.fillStyle='#05080f';cx.fillRect(0,0,cv.width,cv.height);$('#viewNote').textContent='';return}
+ if(s.terr){terr=unpack(s.terr,s.W*s.H);terrFor=watching;dim=[s.W,s.H]}
+ const W=s.W,H=s.H,own=unpack(s.owner,W*H);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const img=cx.createImageData(W,H),d=img.data,pal=s.P.map(p=>{const c=col(p.col);return[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)]});
+ for(let i=0,p=0;i<W*H;i++,p+=4){const o=own[i];let c;if(o===254)c=[8,13,24];else if(o===255){const t=terr?terr[i]:0;c=t===2?[72,84,116]:t===1?[84,97,130]:[47,60,92]}else c=pal[o]||[120,120,120];d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=255}
+ cx.putImageData(img,0,0);
+ for(const u of s.units){const x=u[1]%W,y=(u[1]/W)|0;cx.fillStyle='#05080f';cx.fillRect(x-3,y-3,7,7);cx.fillStyle=/launcher|mlrs|interceptor/.test(u[0])?'#ff8a7a':'#ffffff';cx.fillRect(x-2,y-2,5,5)}
+ $('#cap').textContent=dur(s.t/1000)+' · '+s.P.filter(p=>p.alive&&!p.grey).length+' alive · '+s.units.length+' buildings · '+s.missiles+' missiles in the air';
+ $('#viewNote').textContent='White squares are buildings, red are launchers and air defence. Updates every 2 seconds.'}
+$('#rooms').addEventListener('click',e=>{const b=e.target.closest('[data-watch]');if(!b)return;watching=b.dataset.watch;terrFor='';live().catch(()=>{});$('#watch').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#unwatch').addEventListener('click',()=>{watching='';$('#watch').hidden=true;live().catch(()=>{})});
+$('#endBtn').addEventListener('click',()=>{if(!watching||!confirm('Stop room '+watching+'? Everyone in it is sent out and no rewards are paid.'))return;const c=watching;watching='';$('#watch').hidden=true;run(api('/room/'+c+'/end',{}),'Match stopped.')});
+function banDialog(kind,value,label){const reason=prompt('Ban '+label+'. Reason (the player sees this):','');if(reason===null)return;const h=prompt('For how many hours? 0 means permanent.','24');if(h===null)return;run(api('/ban',{kind,value,reason,hours:Math.max(0,+h||0)}),r=>'Banned '+label+'.'+(r.kicked?' Removed from '+r.kicked+' seat'+(r.kicked>1?'s':'')+'.':''))}
+$('#seats').addEventListener('click',e=>{const k=e.target.closest('[data-kick]'),a=e.target.closest('[data-banacct]'),i=e.target.closest('[data-banip]');
+ if(k)run(api('/room/'+watching+'/kick',{seat:+k.dataset.kick}),'Seat removed.');
+ else if(a)banDialog('acct',a.dataset.banacct,a.dataset.name||'this account');
+ else if(i)banDialog('ip',i.dataset.banip,'address '+i.dataset.banip)});
+
+// ---- players ----
+let acctOpen='';
+async function players(){
+ const rows=await api('/players'+($('#q').value.trim()?'?q='+encodeURIComponent($('#q').value.trim()):''));
+ $('#accts').innerHTML='<thead><tr><th>Name</th><th>Sign-in</th><th class="n">Credits</th><th class="n">Test SOL</th><th class="n">XP</th><th class="n">Miners</th><th>Joined</th><th>Last seen</th><th>Status</th><th></th></tr></thead><tbody>'+(rows.length?rows.map(a=>'<tr><td>'+esc(a.name)+'</td><td>'+esc(a.kind)+(a.edition==='steam'?' · steam':'')+'</td><td class="n">'+fmt(a.credits)+'</td><td class="n">'+a.sol+'</td><td class="n">'+fmt(a.xp)+'</td><td class="n">'+(a.farm?'L'+a.farm.mint+' · '+a.farm.cards+' cards':'–')+'</td><td class="mono">'+esc(when(a.created))+'</td><td class="mono">'+esc(when(a.seen))+'</td><td>'+(a.banned?'<span class="pill bad">banned</span>':'<span class="pill ok">ok</span>')+'</td><td><button class="btn" data-acct="'+esc(a.id)+'">Open</button></td></tr>').join(''):'<tr><td class="mut" colspan="10">No accounts match.</td></tr>')+'</tbody>';
+ if(acctOpen)await acct()}
+async function acct(){
+ let a;try{a=await api('/player/'+encodeURIComponent(acctOpen))}catch(e){acctOpen='';$('#acctBox').hidden=true;return}
+ $('#acctBox').hidden=false;$('#acctTitle').textContent=a.name;
+ $('#acctKv').innerHTML=[['Account id','<span class="mono">'+esc(a.id)+'</span>'],['Sign-in',esc(a.kind)],['Credits',fmt(a.credits)],['XP',fmt(a.xp)],['Hideout',a.farm?'Miners '+a.farm.mint+', Vault '+a.farm.vault+', Relay '+a.farm.relay+', '+a.farm.cards+' graphics cards':'–'],['Joined',esc(when(a.created))],['Status',a.banned?'<span class="pill bad">banned</span> '+esc(a.banned.reason||'')+(a.banned.until?' until '+esc(when(a.banned.until)):' permanently')+' <button class="btn" data-unban="'+a.banned.id+'">Lift ban</button>':'<span class="pill ok">ok</span>']].map(r=>'<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>').join('');
+ $('#banForm').hidden=!!a.banned;
+ $('#ledger').innerHTML='<thead><tr><th>When</th><th>What</th><th class="n">Credits</th><th class="n">SOL</th><th class="n">XP</th><th>Detail</th></tr></thead><tbody>'+(a.ledger.length?a.ledger.map(l=>'<tr><td class="mono">'+esc(when(l.at))+'</td><td>'+esc(l.what)+'</td><td class="n">'+(l.d_cr>0?'+':'')+l.d_cr+'</td><td class="n">'+(l.d_sol||0)+'</td><td class="n">'+(l.d_xp>0?'+':'')+l.d_xp+'</td><td class="w mono mut">'+esc(l.detail||'')+'</td></tr>').join(''):'<tr><td class="mut" colspan="6">Nothing recorded yet.</td></tr>')+'</tbody>'}
+$('#findForm').addEventListener('submit',e=>{e.preventDefault();players().catch(()=>{})});
+$('#accts').addEventListener('click',e=>{const b=e.target.closest('[data-acct]');if(!b)return;acctOpen=b.dataset.acct;acct().then(()=>$('#acctBox').scrollIntoView({behavior:'smooth',block:'start'})).catch(()=>{})});
+$('#grantForm').addEventListener('submit',e=>{e.preventDefault();if(!acctOpen)return;const n=Math.round(+$('#grantN').value||0);if(!n)return;run(api('/player/'+encodeURIComponent(acctOpen)+'/grant',{credits:n}),r=>(r.credits>=0?'Gave ':'Took ')+Math.abs(r.credits).toLocaleString()+' Credits.')});
+$('#banForm').addEventListener('submit',e=>{e.preventDefault();if(!acctOpen)return;run(api('/ban',{kind:'acct',value:acctOpen,reason:$('#banReason').value,hours:+$('#banHours').value}),'Account banned.');$('#banReason').value=''});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-unban]');if(b)run(api('/unban',{id:+b.dataset.unban}),'Ban lifted.')});
+
+// ---- bans, matches, log ----
+async function bansTab(){const rows=await api('/bans');
+ $('#banList').innerHTML='<thead><tr><th>Who</th><th>Kind</th><th>Reason</th><th>Since</th><th>Until</th><th>State</th><th></th></tr></thead><tbody>'+(rows.length?rows.map(b=>'<tr><td class="mono">'+esc(b.kind==='acct'?(b.name||b.value):b.value)+'</td><td>'+(b.kind==='acct'?'Account':'Address')+'</td><td class="w">'+esc(b.reason||'')+'</td><td class="mono">'+esc(when(b.at))+'</td><td class="mono">'+(b.until?esc(when(b.until)):'Permanent')+'</td><td>'+(b.active?'<span class="pill bad">active</span>':'<span class="pill off">expired</span>')+'</td><td><button class="btn" data-unban="'+b.id+'">Lift</button></td></tr>').join(''):'<tr><td class="mut" colspan="7">Nobody is banned.</td></tr>')+'</tbody>'}
+$('#ipForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#ipVal').value.trim();if(!v)return;run(api('/ban',{kind:'ip',value:v,reason:$('#ipReason').value,hours:+$('#ipHours').value}),'Address banned.');$('#ipVal').value='';$('#ipReason').value=''});
+async function matchesTab(){const rows=await api('/matches');
+ $('#matchList').innerHTML='<thead><tr><th>Ended</th><th>Room</th><th>Map</th><th class="n">Length</th><th>Players: land share · commands a minute</th><th></th></tr></thead><tbody>'+(rows.length?rows.map(m=>'<tr><td class="mono">'+esc(when(m.ended))+'</td><td class="mono">'+esc(m.code)+(m.dev?' <span class="pill warn">dev gold</span>':'')+'</td><td>'+esc(m.map||'')+'</td><td class="n">'+dur(m.seconds)+'</td><td class="w">'+m.players.map(p=>'<span style="white-space:nowrap;margin-right:14px"><i class="sq" style="background:'+col(p.col)+'"></i>'+esc(p.name)+(p.won?' <span class="pill ok">won</span>':'')+' <span class="mono mut">'+p.share+'% · </span><span class="mono'+(p.cpm>150?'" style="color:var(--red)':' mut')+'">'+p.cpm+'/min</span></span>').join('')+'</td><td><a class="btn" href="/fair?code='+encodeURIComponent(m.code)+'">Replay</a></td></tr>').join(''):'<tr><td class="mut" colspan="6">No finished matches stored yet.</td></tr>')+'</tbody>'}
+async function logTab(){const rows=await api('/log');
+ $('#logList').innerHTML='<thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead><tbody>'+(rows.length?rows.map(l=>'<tr><td class="mono">'+esc(when(l.at))+'</td><td class="mono">'+esc(l.who||'')+'</td><td>'+esc(l.action)+'</td><td class="w">'+esc(l.detail||'')+'</td></tr>').join(''):'<tr><td class="mut" colspan="4">Nothing yet.</td></tr>')+'</tbody>'}
+
+let mapSig='';
+async function mapsTab(){const rows=await api('/maps'),sig=rows.map(m=>m.id+m.status+m.updated).join();if(sig===mapSig)return;mapSig=sig;
+ const g=$('#mapGrid');g.innerHTML=rows.length?rows.map((m,i)=>'<div class="mapc"><canvas width="240" height="150" data-i="'+i+'" role="img" aria-label="Preview of '+esc(m.name)+'"></canvas><div class="in"><b>'+esc(m.name)+'</b><span class="mut">by '+esc(m.maker||'unknown')+' · '+m.nations+' nation starts · '+esc(when(m.updated))+'</span><span><span class="pill '+(m.status==='approved'?'ok':m.status==='review'?'warn':'bad')+'">'+esc(m.status==='review'?'waiting for review':m.status)+'</span>'+(m.note?' <span class="mut">'+esc(m.note)+'</span>':'')+'</span><div class="row">'+(m.status!=='approved'?'<button class="btn pri" data-map="'+esc(m.id)+'" data-to="approved">Approve</button>':'<button class="btn" data-map="'+esc(m.id)+'" data-to="review">Take out of rotation</button>')+(m.status!=='rejected'?'<button class="btn bad" data-map="'+esc(m.id)+'" data-to="rejected">Reject</button>':'')+'</div></div></div>').join(''):'<p class="mut">No maps have been sent for review.</p>';
+ const COL=[[8,13,24],[47,60,92],[124,138,170],[90,101,132],[0,0,0]];
+ g.querySelectorAll('canvas').forEach(cv=>{const m=rows[+cv.dataset.i],cx=cv.getContext('2d'),img=cx.createImageData(240,150),d=img.data;let p=0;for(let k=0;k<m.data.length&&p<240*150*4;k+=2){const c=COL[+m.data[k]]||COL[0],n=parseInt(m.data[k+1],36)||0;for(let j=0;j<n&&p<240*150*4;j++,p+=4){d[p]=c[0];d[p+1]=c[1];d[p+2]=c[2];d[p+3]=255}}cx.putImageData(img,0,0)})}
+$('#mapGrid').addEventListener('click',e=>{const b=e.target.closest('[data-map]');if(!b)return;let note='';if(b.dataset.to==='rejected'){note=prompt('Why is this map rejected? The maker sees this.','');if(note===null)return}mapSig='';run(api('/map',{id:b.dataset.map,status:b.dataset.to,note}),b.dataset.to==='approved'?'Approved. It is in the public rotation now.':b.dataset.to==='rejected'?'Rejected.':'Taken out of rotation.')});
+async function moneyTab(){const m=await api('/money');
+ $('#mnState').innerHTML=(m.on?'<b style="color:#c6ff3d">Switch ON</b>':'<b style="color:#ffb03d">Switch OFF</b>')+' (change it in Features) &middot; '+(m.ready?'server set up':'<b style="color:#ff6a5d">not set up: add SOLANA_RPC_URL and TREASURY_ADDRESS to money.env and restart</b>')+' &middot; network: <b>'+esc(m.cluster)+'</b>'+(m.treasury?' &middot; treasury: <code>'+esc(m.treasury)+'</code>':'');
+ $('#mnKpis').innerHTML=[['Deposited',m.deposited],['Owed to players',m.owedToPlayers],['Withdrawals waiting',m.pendingWithdrawals],['Paid out',m.paidOut]].map(([n,v])=>'<div style="background:#1a2440;padding:12px"><div class="mut" style="font-size:11px;letter-spacing:.1em;text-transform:uppercase">'+n+'</div><div style="font:700 22px Space Mono,monospace">'+esc(v)+' SOL</div></div>').join('');
+ const sig=m.open.map(w=>w.id).join();if(sig===moneyTab.sig)return;moneyTab.sig=sig;
+ $('#mnOpen').innerHTML=m.open.length?'<table><thead><tr><th>When</th><th>Account</th><th>Amount</th><th>Send to</th><th>Payout signature</th><th></th></tr></thead><tbody>'+m.open.map(w=>'<tr><td>'+new Date(w.at).toLocaleString()+'</td><td><code>'+esc(w.account)+'</code></td><td><b>'+esc(w.sol)+' SOL</b></td><td><code style="user-select:all">'+esc(w.dest)+'</code></td><td><input data-sig="'+esc(w.id)+'" placeholder="paste signature" style="width:100%;min-width:180px"></td><td style="white-space:nowrap"><button class="btn" data-paid="'+esc(w.id)+'">Mark paid</button> <button class="btn" data-rej="'+esc(w.id)+'">Reject and refund</button></td></tr>').join('')+'</tbody></table>':'<p class="mut">Nothing waiting.</p>'}
+document.addEventListener('click',e=>{const p=e.target.closest('[data-paid]'),r=e.target.closest('[data-rej]');
+ if(p){const i=document.querySelector('[data-sig="'+p.dataset.paid+'"]'),v=i?i.value.trim():'';if(!v){say('Paste the payout transaction signature first.',true);return}moneyTab.sig='';run(api('/money/withdrawal/'+encodeURIComponent(p.dataset.paid)+'/paid',{signature:v}),'Checked on chain and marked paid.')}
+ if(r){const note=prompt('Reject this withdrawal and return the SOL to the player\'s balance. Reason:','');if(note===null)return;moneyTab.sig='';run(api('/money/withdrawal/'+encodeURIComponent(r.dataset.rej)+'/reject',{note}),'Rejected and refunded.')}});
+const PANES={overview,features,live,players,bans:bansTab,maps:mapsTab,money:moneyTab,matches:matchesTab,log:logTab};
+let busy=false;
+async function refresh(){if(busy||$('#app').hidden)return;busy=true;try{if(tab!=='overview')await overview();await PANES[tab]()}catch(_){}busy=false}
+async function start(){try{await api('/overview');$('#gate').hidden=true;$('#app').hidden=false;const h=location.hash.slice(1);show(PANES[h]?h:'overview')}catch(_){}}
+setInterval(()=>{if(document.hidden)return;if(tab==='overview'||tab==='live')refresh()},tab==='live'?2000:2000);
+start();
+})();
 </script>
-</body></html>
+</body>
+</html>

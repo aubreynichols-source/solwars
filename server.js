@@ -1,5 +1,5 @@
 /**
- * Moneyfront server: serves the site and runs multiplayer matches.
+ * SolFront server: serves the site and runs multiplayer matches.
  *
  *   npm install && npm start      ->  http://localhost:3000
  *
@@ -15,7 +15,9 @@ const crypto = require('crypto');
 const { createSim } = require('./server/sim');
 const { openStore } = require('./server/store');
 const { makeApi, makePrivy } = require('./server/api');
-const { startBackups, report, makeFunnel } = require('./server/ops');
+const { startBackups, report, makeFunnel, recentErrors } = require('./server/ops');
+const { makeAdmin } = require('./server/admin');
+const { makeMoney } = require('./server/money');
 const { isOffensive } = require('./server/names');
 const sha256 = s => crypto.createHash('sha256').update(s).digest('hex');
 
@@ -44,10 +46,10 @@ const REWARD_MIN_PLAYERS = 2;      // a room started alone, or with one real pla
 const REWARD_MIN_SECONDS = 120;    // matches that end sooner pay nothing
 const MAX_RECORDED_CMDS = 60000;                // local testing only: lets a client grant itself gold
 // Colours handed out when a player's own pick is taken or too close to someone else's. All are checked against the map colours.
-const COLS = ['#00a2ff','#e6194b','#00d68f','#f58231','#ffe119','#46e0e0','#911eb4','#f032e6','#7b1e3a','#b9f55c','#c4a6ff','#7c4dff','#ff3d81','#c9a227','#1c1f24','#ff8c00','#9a6324','#18e0ff','#c2410c','#ff2fb3','#5b3bd6','#00e5c8','#ffb000','#d2691e'];
+const COLS = ['#00a2ff','#e6194b','#00d68f','#f58231','#ffe119','#46e0e0','#911eb4','#f032e6','#7b1e3a','#b9f55c','#c4a6ff','#7c4dff','#ff3d81','#c9a227','#505019','#ff8c00','#9a6324','#18e0ff','#c2410c','#ff2fb3','#5b3bd6','#00e5c8','#ffb000','#d2691e'];
 const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const colDist = (a, b) => { const x = hexRgb(a), y = hexRgb(b), rm = (x[0] + y[0]) / 2, dr = x[0] - y[0], dg = x[1] - y[1], db = x[2] - y[2]; return Math.sqrt((2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db); };
-const MAP_COLS = ['#6aa043', '#548a3c', '#e1e9ee', '#8a8076', '#173f6b', '#296296', '#e3d6a2', '#8c918b', '#7f8890', '#a39d95'];
+const MAP_COLS = ['#2f3c5c', '#394667', '#546182', '#485474', '#080d18', '#121c30', '#3a4868', '#8c918b', '#7f8890', '#a39d95'];   // the navy map: land, hills, snowfield, mountain, deep and shallow water, shore, then the grey AI nations
 
 const app = express();
 app.disable('x-powered-by');
@@ -117,6 +119,25 @@ app.post('/api/clientlog', small, (req, res) => {
 app.post('/api/ev', small, (req, res) => { try { funnel.add(String((req.body && req.body.step) || '')); } catch (_) {} res.sendStatus(204); });
 // Daily anonymous counts: visit -> play -> finish, plus multiplayer joins, returning visitors and hideout visits.
 app.get('/api/funnel', (req, res) => res.json({ steps: funnel.STEPS, days: funnel.days(Math.min(90, Math.max(1, +req.query.days || 14))) }));
+// Admin: switches, bans, bot watch and the live match view. Bans and switches are checked before every account call.
+const rooms = new Map();            // code -> room
+const perf = { ticks: 0, ms: 0, max: 0 };
+const admin = makeAdmin({ store, accounts, rooms, perf, funnel, recentErrors, realIp, trustProxy: TRUST_PROXY, tickMs: TICK_MS,
+  destroyRoom: r => destroyRoom(r), broadcast: (r, ev, d) => broadcast(r, ev, d) });
+app.get('/api/flags', (req, res) => res.json(admin.publicFlags()));
+// what the sign-in page needs: the Privy app ID is public; email sign-in shows only when the server can verify it
+app.get('/api/auth/config', (req, res) => res.json({ privy: process.env.PRIVY_APP_ID && process.env.PRIVY_VERIFICATION_KEY ? String(process.env.PRIVY_APP_ID) : '' }));
+// Real-SOL money: off unless the admin switch is on and SOLANA_RPC_URL + TREASURY_ADDRESS are set. The server never holds a private key.
+const money = makeMoney({ store, accounts, flag: admin.flag, cfg: { rpc: process.env.SOLANA_RPC_URL || '', treasury: process.env.TREASURY_ADDRESS || '', cluster: process.env.SOLANA_CLUSTER || 'devnet' } });
+admin.router.use('/money', money.admin);
+app.use('/api/admin', admin.router);
+app.use('/api', admin.apiGuard);
+app.use('/api/money', money.router);
+{ const n = money.recover(); if (n) console.log('money: refunded ' + n + ' buy-in(s) left over from before the restart'); }
+const BUYINS = ['50000000', '100000000', '500000000', '1000000000'];   // 0.05, 0.1, 0.5 and 1 SOL, in lamports
+const moneyOn = () => admin.flag('money') && money.ready();
+// every way a staked match can end without a winner gives the buy-ins back
+function refundRoom(room) { if (room.stake && room.rec && room.rec.stake && !room.settled) { room.settled = true; try { const n = money.refund(room.rec.id); if (n) console.log(`[${room.code}] refunded ${n} buy-in(s)`); } catch (e) { console.error('refund failed', e); report(e, { where: 'refund' }); } } }
 app.use('/api', accounts.router);
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: 0 }));
 
@@ -128,7 +149,6 @@ const io = new Server(server, {
   perMessageDeflate: { threshold: 1024 },
 });
 
-const rooms = new Map();            // code -> room
 const byToken = new Map();          // token -> room (for reconnects)
 const socketsByIp = new Map();      // address -> open connections
 const roomsByIp = new Map();        // address -> lobbies it created that are still open
@@ -151,6 +171,7 @@ function makeRoom(code, isPublic, ip) {
   return room;
 }
 function destroyRoom(room) {
+  refundRoom(room);
   clearInterval(room.timer); clearInterval(room.countdown);
   for (const p of room.players) if (byToken.get(p.token) === room) byToken.delete(p.token);
   if (rooms.delete(room.code) && room.ip) { const n = (roomsByIp.get(room.ip) || 1) - 1; if (n > 0) roomsByIp.set(room.ip, n); else roomsByIp.delete(room.ip); }
@@ -171,7 +192,7 @@ function sendLobby(room) {
   for (const p of room.players) {
     if (!p.sock) continue;
     p.sock.emit('lobby', {
-      code: room.code, private: !room.public, commit: room.commit, max: MAX_PLAYERS, min: MIN_PLAYERS, startsIn: room.startsIn,
+      code: room.code, private: !room.public, stake: room.stake ? String(room.stake) : undefined, pot: room.stake ? String(BigInt(room.stake) * BigInt(room.players.length)) : undefined, map: room.mapName || undefined, commit: room.commit, max: MAX_PLAYERS, min: MIN_PLAYERS, startsIn: room.startsIn,
       youHost: room.players[0] === p,
       players: room.players.map((q, k) => ({ name: q.name, col: q.col, you: q === p, host: k === 0 })),
     });
@@ -193,6 +214,15 @@ function updateCountdown(room) {
 function startMatch(room) {
   if (room.phase !== 'lobby' || !room.players.length) return;
   clearInterval(room.countdown); room.countdown = null; room.startsIn = null;
+  const started = Date.now(), matchId = room.code + '-' + started.toString(36);
+  if (room.stake) {
+    // a paid match: everyone pays the buy-in now, in one step, or the match does not start
+    if (!moneyOn()) { for (const p of room.players) if (p.sock) p.sock.emit('notice', 'Real-SOL matches are switched off right now.'); return; }
+    if (room.players.length < 2) { for (const p of room.players) if (p.sock) p.sock.emit('notice', 'A paid match needs at least 2 players.'); return; }
+    let short; try { short = money.hold(matchId, room.players.map(p => p.acct), room.stake); } catch (e) { console.error('buy-in failed', e); report(e, { where: 'buyin' }); for (const p of room.players) if (p.sock) p.sock.emit('notice', 'The buy-in could not be taken. Nobody was charged.'); return; }
+    if (short.length) { for (const p of room.players.filter(q => short.includes(q.acct))) { if (p.sock) p.sock.emit('busy', 'You no longer have enough SOL for this buy-in.'); if (byToken.get(p.token) === room) byToken.delete(p.token); } room.players = room.players.filter(q => !short.includes(q.acct)); if (!room.players.length) { destroyRoom(room); return; } sendLobby(room); for (const p of room.players) if (p.sock) p.sock.emit('notice', 'A player could not cover the buy-in and was removed. Nobody was charged. Press Start again.'); return; }
+    room.paid = true;
+  }
   try {
     // Match seed = hash(server secret + every player's own seed). Nobody could know it before the lobby closed.
     const clientSeeds = room.players.map(p => p.seed);
@@ -200,14 +230,22 @@ function startMatch(room) {
     room.sim = createSim(seed);
     room.sim.limit = MATCH_MINUTES * 60000;
     const maps = room.sim.maps();
-    const map = maps[parseInt(seed.slice(0, 8), 16) % maps.length];
-    room.sim.setup(room.players.length, room.players.map(p => p.name), room.players.map(p => p.col), map);
+    // A private room plays the map its host chose. Otherwise the seed picks from the built-in maps plus every approved community map.
+    const pool = room.mapId ? [room.mapId] : maps.concat(accounts.approvedMaps());
+    let map = pool[parseInt(seed.slice(0, 8), 16) % pool.length], custom = null;
+    if (!maps.includes(map)) { custom = accounts.mapFor(map, room.mapOwner || null); if (!custom) { map = maps[parseInt(seed.slice(0, 8), 16) % maps.length]; } }
+    room.dim = room.sim.setup(room.players.length, room.players.map(p => p.name), room.players.map(p => p.col), custom ? maps[0] : map, custom ? custom.draft : null);
+    room.mapPick = { pool: room.mapId ? null : pool, custom };
     room.sim.setSkins(room.players.map(p => p.skin));
-    const started = Date.now();
-    room.rec = { v: 1, id: room.code + '-' + started.toString(36), code: room.code, started, commit: room.commit, clientSeeds, map, limitMs: MATCH_MINUTES * 60000,
+    room.rec = { v: 1, id: matchId, code: room.code, started, commit: room.commit, clientSeeds, map, limitMs: MATCH_MINUTES * 60000,
       names: room.players.map(p => p.name), cols: room.players.map(p => p.col), spawns: [], cmds: [] };
+    // community map: the record carries the whole map and who made it, so the match can be replayed and the maker credited (2.5% creator share once buy-ins exist)
+    if (room.stake) Object.assign(room.rec, { stake: String(room.stake), pot: String(BigInt(room.stake) * BigInt(room.players.length)), accts: room.players.map(p => p.acct) });
+    if (room.mapPick.pool) room.rec.mapPool = room.mapPick.pool;
+    if (room.mapPick.custom) { const c = room.mapPick.custom; Object.assign(room.rec, { map: c.id, mapName: c.name, mapBy: c.by, mapCreator: c.account, creatorShare: 0.025, custom: c.draft }); }
   } catch (e) {
     console.error('match failed to start', e); report(e, { where: 'start' });
+    if (room.paid && !room.settled) { room.settled = true; try { money.refund(matchId); } catch (e2) { console.error('refund failed', e2); } }
     for (const p of room.players) if (p.sock) p.sock.emit('busy', 'The match could not start. Please try again.');
     destroyRoom(room); return;
   }
@@ -230,7 +268,6 @@ function sendFull(room, p) {
   p.sock.emit('full', F);
 }
 function broadcast(room, ev, data) { for (const p of room.players) if (p.sock) p.sock.emit(ev, data); }
-const perf = { ticks: 0, ms: 0, max: 0 };
 function tickRoom(room) {
   const t0 = performance.now();
   try {
@@ -251,12 +288,20 @@ function tickRoom(room) {
       broadcast(room, 's', sim.snap());
       // Reveal the secret seed and keep the full record so anyone can replay the match.
       Object.assign(room.rec, { serverSeed: room.serverSeed, ended: Date.now(), ticks: room.simTicks, hash: sim.hash(), leader: over.leader, results: sim.results() });
+      if (room.stake && room.rec.stake && !room.settled) {
+        // winner takes the pot. No winner seat with an account (should not happen) means everyone is refunded.
+        const w = room.players.find(p => p.pid === over.leader && p.acct);
+        try { const pay = w ? money.settle(room.rec.id, w.acct, room.rec.mapCreator || null) : null; room.settled = true;
+          if (pay) { room.rec.payout = { ...pay, winner: w.name }; for (const p of room.players) if (p.sock) p.sock.emit('payout', { ...pay, winner: w.name, you: p === w }); }
+          else { room.settled = false; refundRoom(room); room.rec.payout = { refunded: true }; broadcast(room, 'payout', { refunded: true }); } }
+        catch (e) { console.error('payout failed', e); report(e, { where: 'payout' }); room.settled = false; refundRoom(room); room.rec.payout = { refunded: true }; broadcast(room, 'payout', { refunded: true }); }
+      }
       try { store.S.matchPut.run(room.rec.id, room.code, room.rec.ended, JSON.stringify(room.rec)); } catch (e) { console.error('saving match record failed', e); }
       broadcast(room, 'over', { leader: over.leader, results: sim.results(), code: room.code });
       // pay out to every seat that belongs to an account, worked out from the server's own result
       const res = sim.results();
       const seated = new Set(room.players.filter(p => p.acct && res.some(r => r.id === p.pid)).map(p => p.acct));
-      const paid = seated.size >= REWARD_MIN_PLAYERS && room.simTicks * TICK_MS >= REWARD_MIN_SECONDS * 1000;
+      const paid = admin.flag('matchRewards') && seated.size >= REWARD_MIN_PLAYERS && room.simTicks * TICK_MS >= REWARD_MIN_SECONDS * 1000;
       if (!paid) console.log(`[${room.code}] no rewards: ${seated.size} signed-in players, ${Math.round(room.simTicks * TICK_MS / 1000)}s`);
       for (const p of paid ? room.players : []) {
         if (!p.acct) continue;
@@ -292,6 +337,7 @@ io.on('connection', sock => {
     if (draining) { sock.emit('busy', 'The server is restarting for an update. Try again in a minute.'); return; }
     const token = String(data.token || '').slice(0, 64);
     if (token.length < 8) return;
+    { const who = accounts.loadoutFor(String(data.acct || '')), no = admin.joinRefusal({ ip, acct: who ? who.id : null, isPrivate: !!cleanCode(data.room) }); if (no) { sock.emit('busy', no); return; } }
     // reconnect to a running match
     // Rejoining is only for the same room. Asking for a different room code (a new private room, or an invite link)
     // leaves the old seat: before this, a tab that had played a public match was put straight back into it.
@@ -309,6 +355,7 @@ io.on('connection', sock => {
       byToken.delete(token);
     } else if (old && rooms.get(old.code) === old) {
       const p = old.players.find(q => q.token === token);
+      if (p && p.kicked) { sock.emit('busy', 'You were removed from this match.'); return; }
       if (p) {
         if (p.sock && p.sock !== sock) p.sock.disconnect(true);
         p.sock = sock; room = old; me = p;
@@ -321,13 +368,24 @@ io.on('connection', sock => {
       room = rooms.get(code);
       if (room && room.phase !== 'lobby') { sock.emit('busy', 'That match has already started.'); room = null; return; }
       if (room && room.players.length >= MAX_PLAYERS) { sock.emit('busy', 'That room is full.'); room = null; return; }
-      if (!room) { if (rooms.size >= MAX_ROOMS || (roomsByIp.get(ip) || 0) >= MAX_ROOMS_PER_IP) { sock.emit('busy', 'The server is full right now. Try again in a minute.'); return; } room = makeRoom(code, false, ip); }
+      if (!room) { if (rooms.size >= MAX_ROOMS || (roomsByIp.get(ip) || 0) >= MAX_ROOMS_PER_IP) { sock.emit('busy', 'The server is full right now. Try again in a minute.'); return; } room = makeRoom(code, false, ip);
+        { const st = String(data.stake || ''); if (st) { if (!BUYINS.includes(st) || !moneyOn()) { sock.emit('busy', moneyOn() ? 'That buy-in is not offered.' : 'Real-SOL matches are switched off right now.'); destroyRoom(room); room = null; return; } room.stake = st; } }
+        const mid = String(data.map || '').slice(0, 40); if (mid) { const who = accounts.loadoutFor(String(data.acct || '')), m = accounts.mapFor(mid, who ? who.id : null); if (m) { room.mapId = m.id; room.mapName = m.name + (m.by ? ' by ' + m.by : ''); room.mapOwner = m.account; } else sock.emit('notice', 'That map could not be loaded, so this room will use a standard map.'); } }
     } else {
       room = [...rooms.values()].find(r => r.public && r.phase === 'lobby' && r.players.length < MAX_PLAYERS);
       if (!room) { if (rooms.size >= MAX_ROOMS || (roomsByIp.get(ip) || 0) >= MAX_ROOMS_PER_IP) { sock.emit('busy', 'The server is full right now. Try again in a minute.'); return; } room = makeRoom(newCode(), true, ip); }
     }
+    if (room.stake) {
+      // paid rooms: a real account per seat, one seat per account, and enough SOL for the buy-in
+      const who = accounts.loadoutFor(String(data.acct || '')); let no = '';
+      if (!moneyOn()) no = 'Real-SOL matches are switched off right now.';
+      else if (!who) no = 'Sign in to join a paid match.';
+      else if (room.players.some(q => q.acct === who.id)) no = 'Your account is already in this room.';
+      else if (money.balOf(who.id) < BigInt(room.stake)) no = 'You need ' + money.solText(room.stake) + ' SOL in your SolFront balance for this buy-in. Deposit first.';
+      if (no) { sock.emit('busy', no); if (!room.players.length) destroyRoom(room); room = null; return; }
+    }
     const lo = accounts.loadoutFor(String(data.acct || ''));   // signed-in players wear what their account owns; guests without one wear the defaults
-    me = { token, sock, name: '', col: '', pid: -1, seed: cleanSeed(data.seed), skin: lo ? cleanSkin(lo.skin) : cleanSkin(null), acct: lo ? lo.id : null };
+    me = { token, sock, ip, name: '', col: '', pid: -1, seed: cleanSeed(data.seed), skin: lo ? cleanSkin(lo.skin) : cleanSkin(null), acct: lo ? lo.id : null };
     me.name = uniqueName(room, cleanName(data.name), me);
     me.col = pickCol(room, lo ? cleanCol(lo.color) : '', me);
     room.players.push(me); byToken.set(token, room);
@@ -346,7 +404,8 @@ io.on('connection', sock => {
     if (!me || !room || !room.sim || me.pid < 0 || !c || typeof c !== 'object') return ack({ r: 'x' });
     const now = Date.now();
     if (now - cmdWindow > 1000) { cmdWindow = now; cmds = 0; }
-    if (++cmds > 10) return ack({ r: 'Slow down a little.' });
+    if (++cmds > 10) { admin.track(me, true); return ack({ r: 'Slow down a little.' }); }
+    if (me.kicked) return ack({ r: 'x' });
     try {
       if (c.t === 'spawn') {
         const r = room.phase === 'pick' ? room.sim.spawn(me.pid, c.i) : 'The match has already started.';
@@ -354,7 +413,11 @@ io.on('connection', sock => {
         return ack({ r });
       }
       if (room.phase !== 'play') return ack({ r: 'The match is not running.' });
+      admin.track(me, false); if (admin.guard(room, me)) return ack({ r: 'x' });
+      if (c.t === 'up' && !admin.flag('upgrades')) return ack({ r: 'Upgrades are switched off right now.' });
+      if (c.t === 'sk' && !admin.flag('skills')) return ack({ r: 'The skill tree is switched off right now.' });
       const clean = { t: String(c.t).slice(0, 12), i: Number.isInteger(c.i) ? c.i : undefined, o: Number.isInteger(c.o) ? c.o : undefined, f: typeof c.f === 'number' && Number.isFinite(c.f) ? Math.round(c.f * 100) / 100 : undefined };
+      if (clean.t === 'up' || clean.t === 'sk') clean.k = String(c.k).slice(0, 8);
       if (clean.t === 'dctl') { const k = room.sim.droneIdx(c.u); if (k < 0) return ack({ r: 'x' }); clean.k = k; if (c.man !== undefined) clean.man = c.man ? 1 : 0; if (typeof c.st === 'number' && Number.isFinite(c.st)) clean.st = Math.max(-1, Math.min(1, c.st)); if (c.dv) clean.dv = 1; }
       if (room.rec.cmds.length < MAX_RECORDED_CMDS) room.rec.cmds.push([room.simTicks, me.pid, clean]); else room.rec.truncated = true;   // replay no longer possible, and the record says so
       ack(room.sim.cmd(me.pid, clean));
@@ -374,7 +437,7 @@ io.on('connection', sock => {
   });
 });
 
-server.listen(PORT, () => console.log(`Moneyfront on http://localhost:${PORT}`));
+server.listen(PORT, () => console.log(`SolFront on http://localhost:${PORT}`));
 process.on('uncaughtException', e => { console.error('uncaught', e); report(e, { where: 'uncaught' }); });
 process.on('unhandledRejection', e => { console.error('unhandled', e); report(e, { where: 'unhandled' }); });
 
