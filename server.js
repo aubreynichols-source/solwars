@@ -126,6 +126,13 @@ const admin = makeAdmin({ store, accounts, rooms, perf, funnel, recentErrors, re
   destroyRoom: r => destroyRoom(r), broadcast: (r, ev, d) => broadcast(r, ev, d) });
 app.get('/api/flags', (req, res) => res.json(admin.publicFlags()));
 // what the sign-in page needs: the Privy app ID is public; email sign-in shows only when the server can verify it
+// Privy's login window is a big script, so it is stored compressed and sent that way; browsers cache it for a week
+app.get('/privy.ui.js', (req, res) => {
+  const f = path.join(__dirname, 'server', 'privy.ui.js.gz');
+  res.set({ 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=604800', Vary: 'Accept-Encoding' });
+  if (/\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))) { res.set('Content-Encoding', 'gzip'); return res.sendFile(f); }
+  require('fs').createReadStream(f).on('error', () => res.status(404).end()).pipe(require('zlib').createGunzip()).pipe(res);
+});
 app.get('/api/auth/config', (req, res) => res.json({ privy: process.env.PRIVY_APP_ID && process.env.PRIVY_VERIFICATION_KEY ? String(process.env.PRIVY_APP_ID) : '' }));
 // Real-SOL money: off unless the admin switch is on and SOLANA_RPC_URL + TREASURY_ADDRESS are set. The server never holds a private key.
 const money = makeMoney({ store, accounts, flag: admin.flag, cfg: { rpc: process.env.SOLANA_RPC_URL || '', treasury: process.env.TREASURY_ADDRESS || '', cluster: process.env.SOLANA_CLUSTER || 'devnet' } });
