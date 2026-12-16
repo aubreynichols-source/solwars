@@ -57,40 +57,136 @@ footer{padding:14px 20px;color:var(--mut);font-size:12px;border-top:1px solid va
 .pvbtn{display:flex;align-items:center;gap:14px;width:100%;padding:12px 14px;background:#101a30;color:inherit;border:2px solid #c6ff3d;border-radius:12px;cursor:pointer;text-align:left;font:inherit}.pvbtn:hover{background:#16223d}.pvbtn:focus-visible{outline:2px solid #fff;outline-offset:3px}.pvbtn:disabled{opacity:.6;cursor:wait}
 .pvico{flex:none;width:64px;height:64px;border-radius:14px;background:#c6ff3d;color:#080d18;display:grid;place-items:center;font:800 34px "Chakra Petch",system-ui,sans-serif;overflow:hidden}
 .pvtxt{flex:1;display:flex;flex-direction:column;gap:3px}.pvtxt b{font-size:17px}.pvtxt small{font-size:13px;color:#c3cde6}
+/* sign-in v3: a wide, rounded card that fits one screen. Words left, buttons right. */
+.panel{width:min(940px,100%)!important;max-width:none!important;border-radius:28px!important;padding:30px 34px!important;display:grid;grid-template-columns:1fr 1fr;gap:10px 40px;align-items:center}
+.lg-a h1{font-size:44px;margin-bottom:10px}.lg-a .sub{margin-bottom:16px}.lg-a .pv{margin:0;border-radius:14px;border-left-width:0;padding:14px 16px}
+.lg-b{display:flex;flex-direction:column;gap:10px}.lg-b .divider{margin:6px 0}.lg-b .btn,.pvbtn{border-radius:16px!important}.lg-b .note{margin-top:6px}
+.wlogo{border-radius:9px}.wlogo.real{background:transparent!important}.wlogo.real img{width:100%;height:100%;display:block}
+.wlogo[data-logo=trust].real img{transform:scale(2.1)}
+/* sign-in v4: Privy is the main action, wallets are a small second row. */
+.panel{grid-template-columns:.85fr 1.15fr}
+.pvbtn{flex-direction:column;align-items:stretch;gap:16px;padding:22px!important;border-radius:22px!important;background:linear-gradient(160deg,#16223d,#101a30);box-shadow:0 0 0 6px rgba(198,255,61,.08),0 18px 40px rgba(0,0,0,.35);transition:transform .12s,box-shadow .15s}
+.pvbtn:hover{transform:translateY(-2px);box-shadow:0 0 0 6px rgba(198,255,61,.16),0 22px 46px rgba(0,0,0,.4)}
+.pvtop{display:flex;align-items:center;gap:16px}
+.pvico{width:84px;height:84px;border-radius:20px;font-size:44px}
+.pvtxt b{font:700 26px "Chakra Petch",system-ui,sans-serif;letter-spacing:.01em}.pvtxt small{font-size:14px}
+.pvways{display:flex;gap:8px}.pvways i{font:700 11px "Space Mono",monospace;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:#c3cde6;border:1px solid #2b3a63;border-radius:999px;padding:5px 11px}
+.pvgo{display:flex;align-items:center;justify-content:center;gap:10px;background:#c6ff3d;color:#080d18;border-radius:14px;padding:15px;font:700 17px "Chakra Petch",system-ui,sans-serif;letter-spacing:.02em}
+.lg-b .divider{margin:8px 0 2px;font-size:12px}
+.wrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.wrow .wtag:not(.ok){display:none}.wrow .wtag.ok{font-size:0}.wrow .wtag.ok::after{content:'';display:block;width:8px;height:8px;border-radius:50%;background:#c6ff3d}@media(max-width:460px){.wrow{grid-template-columns:1fr 1fr}}#others{display:contents}#others .btn{margin-top:0}
+.wrow .btn{padding:9px 11px;font-size:13.5px;border-radius:12px!important;gap:9px;color:#c3cde6}.wrow .wlogo{width:24px;height:24px;border-radius:7px}.wrow .wtag{font-size:9.5px}
+.lg-b .note{font-size:11.5px}
+/* sign-in looks: pick with /login?pick (slider) or /login?v=1..5. Default is 1. */
+.gst{text-decoration:none}.gst .wlogo{background:#1a2440;color:#c6ff3d;font:700 13px "Space Mono",monospace}
+/* 2 Command frame: cut corners, bracket ticks, HUD type */
+body[data-v="2"] .panel{border:0!important;border-radius:0!important;background:rgba(198,255,61,.55);overflow:visible;isolation:isolate;clip-path:polygon(26px 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%,0 26px)}
+body[data-v="2"] .panel::before{inset:1px;height:auto;z-index:-1;background:#0b1322 linear-gradient(rgba(198,255,61,.045) 1px,transparent 1px) 0 0/100% 28px;clip-path:polygon(26px 0,100% 0,100% calc(100% - 26px),calc(100% - 26px) 100%,0 100%,0 26px)}
+body[data-v="2"] .lg-a h1{font-family:"Chakra Petch",sans-serif;letter-spacing:.02em}
+body[data-v="2"] .lg-a::before{content:"// ACCESS · SOLFRONT COMMAND";display:block;font:700 11px "Space Mono",monospace;letter-spacing:.16em;color:#c6ff3d;margin-bottom:12px}
+body[data-v="2"] .lg-a .pv{border-radius:0;border-left:3px solid #c6ff3d;background:rgba(198,255,61,.06)}
+body[data-v="2"] .pvbtn{border:0;border-radius:0!important;box-shadow:none;background:#c6ff3d;position:relative;isolation:isolate;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+body[data-v="2"] .pvbtn::before{content:"";position:absolute;inset:2px;z-index:-1;background:#111c33;clip-path:polygon(15px 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,0 100%,0 15px)}
+body[data-v="2"] .pvbtn:hover::before{background:#16243f}body[data-v="2"] .pvbtn:focus-visible{outline:0}body[data-v="2"] .pvbtn:focus-visible::before{background:#1c2c4d}
+body[data-v="2"] .pvico{border-radius:6px}body[data-v="2"] .pvtxt b{text-transform:uppercase;letter-spacing:.05em;font-size:23px}
+body[data-v="2"] .pvways i{border-radius:2px}
+body[data-v="2"] .pvgo{border-radius:0;text-transform:uppercase;letter-spacing:.1em;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+body[data-v="2"] .pvgo::before{content:"[ "}body[data-v="2"] .pvgo::after{content:" ]"}body[data-v="2"] .pvgo svg{display:none}
+body[data-v="2"] .wrow .btn{border-radius:0!important;border-color:#2b3a63;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);background:#111c33}body[data-v="2"] .wrow .btn:hover{background:#1a2848}
+/* 3 Glass slab: one centred column, frosted over a glow, film grain */
+body[data-v="3"] main{position:relative;overflow:hidden}
+body[data-v="3"] main::before{content:"";position:absolute;inset:0;background:radial-gradient(420px 320px at 38% 34%,rgba(198,255,61,.34),transparent 70%),radial-gradient(460px 360px at 64% 70%,rgba(64,120,255,.38),transparent 70%)}
+body[data-v="3"] .panel{grid-template-columns:1fr;width:min(480px,100%)!important;text-align:center;gap:12px;background:rgba(14,22,40,.55);-webkit-backdrop-filter:blur(26px) saturate(140%);backdrop-filter:blur(26px) saturate(140%);border:1px solid rgba(255,255,255,.16);border-radius:34px!important;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)}
+body[data-v="3"] .panel::before{inset:0;height:auto;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");opacity:.10;mix-blend-mode:overlay;pointer-events:none}
+body[data-v="3"] .panel>*{position:relative}
+body[data-v="3"] .lg-a .pv{display:none}body[data-v="3"] .lg-a h1{font-size:30px}body[data-v="3"] .lg-a .sub{margin-bottom:0}
+body[data-v="3"] .pvbtn{background:rgba(255,255,255,.06);border:1px solid rgba(198,255,61,.7);gap:12px;padding:18px!important;box-shadow:0 0 44px rgba(198,255,61,.18)}
+body[data-v="3"] .pvtop{flex-direction:column;text-align:center;gap:10px}body[data-v="3"] .pvways{justify-content:center}body[data-v="3"] .pvico{width:72px;height:72px;border-radius:20px}
+body[data-v="3"] .pvgo{border-radius:999px}body[data-v="3"] .wrow .btn{border-radius:999px!important;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14);font-size:12.5px;padding:9px 10px;gap:7px}
+/* 4 Bento: Privy is the big tile, wallets are small tiles round it */
+@media(min-width:821px){body[data-v="4"] .panel{grid-template-columns:1fr;width:min(760px,100%)!important;gap:16px}body[data-v="4"] .lg-a .pv{display:none}body[data-v="4"] .lg-a{display:flex;align-items:baseline;gap:22px}body[data-v="4"] .lg-a h1{font-size:32px;margin:0;white-space:nowrap}body[data-v="4"] .lg-a .sub{margin:0}
+body[data-v="4"] .lg-b{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:92px;gap:10px}body[data-v="4"] .lg-b .divider{display:none}body[data-v="4"] .wrow{display:contents}
+body[data-v="4"] .pvbtn{grid-column:span 2;grid-row:span 3;justify-content:space-between;border-radius:26px!important}body[data-v="4"] .pvtop{flex-direction:column;align-items:flex-start;gap:14px}body[data-v="4"] .pvico{width:92px;height:92px;border-radius:24px}body[data-v="4"] .pvtxt b{font-size:28px}
+body[data-v="4"] .wrow .btn{height:auto;flex-direction:column;justify-content:center;gap:8px;border-radius:22px!important;background:#111c33;border-color:#22305a;position:relative}body[data-v="4"] .wrow .btn:hover{background:#18264a;border-color:#c6ff3d}
+body[data-v="4"] .wrow .wlogo{width:34px;height:34px;border-radius:10px}body[data-v="4"] .wrow .wname{flex:none;text-align:center}body[data-v="4"] .wrow .wtag.ok{position:absolute;top:10px;right:10px}
+body[data-v="4"] .lg-b .note,body[data-v="4"] #status{grid-column:1/-1;margin:0}body[data-v="4"] .lg-b{grid-auto-rows:auto}body[data-v="4"] .wrow .btn{min-height:92px}}
+/* 5 Solid lime strip: one loud bar, everything else quiet */
+body[data-v="5"] .pvbtn{background:#c6ff3d;color:#080d18;border-color:#c6ff3d;box-shadow:0 0 0 6px rgba(198,255,61,.12),0 24px 60px rgba(198,255,61,.16)}body[data-v="5"] .pvbtn:hover{background:#d4ff66}
+body[data-v="5"] .pvtxt small{color:#2c3a0a}body[data-v="5"] .pvways i{color:#080d18;border-color:rgba(8,13,24,.4)}body[data-v="5"] .pvgo{background:#080d18;color:#c6ff3d}
+@media(min-width:821px){body[data-v="5"] .panel{grid-template-columns:1fr;gap:18px}body[data-v="5"] .lg-a .pv{display:none}body[data-v="5"] .lg-a{display:flex;align-items:baseline;gap:22px}body[data-v="5"] .lg-a h1{font-size:34px;margin:0;white-space:nowrap}body[data-v="5"] .lg-a .sub{margin:0}
+body[data-v="5"] .pvbtn{flex-direction:row;align-items:center;gap:20px}body[data-v="5"] .pvtop{flex:1}body[data-v="5"] .pvtxt b{white-space:nowrap}body[data-v="5"] .pvgo{padding:16px 26px;white-space:nowrap}body[data-v="5"] .wrow{grid-template-columns:repeat(6,1fr)}}
+.wrow .btn,.wrow a.btn{margin:0!important;align-self:stretch}#status:empty{min-height:0;margin:0}
+body[data-v="3"] .panel{padding:22px 26px!important}body[data-v="3"] .lg-a h1{font-size:27px;margin-bottom:6px}body[data-v="3"] .pvico{width:60px;height:60px;border-radius:16px}body[data-v="3"] .pvbtn{gap:10px;padding:14px!important}body[data-v="3"] .pvgo{padding:12px}body[data-v="3"] .lg-b{gap:8px}
+/* six wallet buttons, all the same size, three per row; rounded buttons inside the cut-corner frame */
+.wrow .btn{justify-content:flex-start}
+body[data-v="2"] .wrow .btn{clip-path:none;border-radius:12px!important}
+body[data-v="2"] .pvbtn{clip-path:none;border:2px solid #c6ff3d;border-radius:18px!important;background:#111c33}body[data-v="2"] .pvbtn::before{display:none}body[data-v="2"] .pvbtn:hover{background:#16243f}body[data-v="2"] .pvbtn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+body[data-v="2"] .pvgo{clip-path:none;border-radius:12px}body[data-v="2"] .pvico{border-radius:14px}body[data-v="2"] .pvways i{border-radius:999px}
+@media(min-width:821px){body[data-v="5"] .wrow{grid-template-columns:repeat(6,1fr)!important}}
+@media(prefers-reduced-motion:reduce){.pvbtn{transition:none}.pvbtn:hover{transform:none}}
+#vpick{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:14px;background:#101a30;border:1px solid #2b3a63;border-radius:999px;padding:10px 18px;font:700 12px "Space Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:#c6ff3d;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#vpick input{width:180px;accent-color:#c6ff3d}#vpick span{min-width:150px}
+.wrow .btn{height:42px;white-space:nowrap}
+@media(max-width:460px){.pvico{width:64px;height:64px;font-size:34px}.pvtxt b{font-size:21px}}
+@media(max-width:820px){.panel{grid-template-columns:1fr;padding:24px 20px!important;border-radius:22px!important}.lg-a h1{font-size:36px}}
 </style>
 <script src="/ops.js" defer></script></head>
-<body>
+<body data-v="2">
 <header>
 <span class="logo">S</span>
 <a class="brand" href="/">SOLFRONT</a>
 </header>
 <main>
 <div class="panel">
+<div class="lg-a">
 <h1>Sign in or <em>sign up.</em></h1>
 <p class="sub">One step for new and returning players. Keep your record, your balance and your maps across matches.</p>
 <div class="pv"><b>Secured by Privy</b><span>Sign-in and account security are handled by Privy, used by wallets and apps across Solana. SolFront never sees a password or a seed phrase.</span></div>
-
+</div>
+<div class="lg-b">
 <button class="pvbtn" id="privy" type="button" aria-describedby="pvsub">
+<span class="pvtop">
 <span class="pvico" id="pvico" aria-hidden="true">P</span>
-<span class="pvtxt"><b>Continue with Privy</b><small id="pvsub">Sign up or log in with email, Google or a wallet</small></span>
-<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+<span class="pvtxt"><b>Continue with Privy</b><small id="pvsub">One account for new and returning players</small></span>
+</span>
+<span class="pvways" aria-hidden="true"><i>Google</i><i>Email</i><i>Wallet</i></span>
+<span class="pvgo">Sign in or sign up
+<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
 </button>
 
 <div class="divider">or connect a Solana wallet</div>
 
+<div class="wrow">
 <button class="btn wbtn" id="phantom" type="button">
-<span class="wlogo" data-logo="phantom" style="background:#ab9ff2">P</span>
+<span class="wlogo real" data-logo="phantom"><img src="/img/wallet-phantom.svg" alt=""></span>
 <span class="wname">Phantom</span><span class="wtag" data-tag="phantom"></span>
 </button>
 <button class="btn wbtn" id="trust" type="button">
-<span class="wlogo" data-logo="trust" style="background:#3375bb">T</span>
+<span class="wlogo real" data-logo="trust"><img src="/img/wallet-trust.svg" alt=""></span>
 <span class="wname">Trust Wallet</span><span class="wtag" data-tag="trust"></span>
 </button>
+<button class="btn wbtn" id="okx" type="button">
+<span class="wlogo real" data-logo="okx"><img src="/img/wallet-okx.svg" alt=""></span>
+<span class="wname">OKX Wallet</span><span class="wtag" data-tag="okx"></span>
+</button>
+<button class="btn wbtn" id="solflare" type="button">
+<span class="wlogo real" data-logo="solflare"><img src="/img/wallet-solflare.svg" alt=""></span>
+<span class="wname">Solflare</span><span class="wtag" data-tag="solflare"></span>
+</button>
+<button class="btn wbtn" id="backpack" type="button">
+<span class="wlogo real" data-logo="backpack"><img src="/img/wallet-backpack.png" alt=""></span>
+<span class="wname">Backpack</span><span class="wtag" data-tag="backpack"></span>
+</button>
+<button class="btn wbtn" id="metamask" type="button">
+<span class="wlogo real" data-logo="metamask"><img src="/img/wallet-metamask.svg" alt=""></span>
+<span class="wname">MetaMask</span><span class="wtag" data-tag="metamask"></span>
+</button>
 <div id="others"></div>
+</div>
 
-<p class="note">Email sign-in is handled by Privy. Connecting a wallet only shares your public address. SolFront never asks for your seed phrase.</p>
+<p class="note">Connecting a wallet only shares your public address. SolFront never asks for your seed phrase.</p>
 
 <div id="status" role="status"></div>
+</div>
 </div>
 </main>
 <footer>SolFront · Prototype · Play money only</footer>
@@ -116,15 +212,21 @@ window.addEventListener('wallet-standard:register-wallet', e => { try { e.detail
 const injected = {
   phantom: () => (window.phantom && window.phantom.solana && window.phantom.solana.isPhantom) ? window.phantom.solana : (window.solana && window.solana.isPhantom ? window.solana : null),
   trust: () => (window.trustwallet && window.trustwallet.solana) || (window.trustWallet && window.trustWallet.solana) || (window.solana && (window.solana.isTrust || window.solana.isTrustWallet) ? window.solana : null),
+  okx: () => (window.okxwallet && window.okxwallet.solana) || null,
+  solflare: () => (window.solflare && window.solflare.isSolflare) ? window.solflare : null,
+  backpack: () => (window.backpack && window.backpack.isBackpack) ? window.backpack : null,
+  metamask: () => null,
 };
+const KNOWN = { phantom: [/phantom/i, 'Phantom'], trust: [/trust/i, 'Trust Wallet'], okx: [/okx/i, 'OKX Wallet'], solflare: [/solflare/i, 'Solflare'], backpack: [/backpack/i, 'Backpack'], metamask: [/metamask/i, 'MetaMask'] };
 const findStandard = re => [...standard.values()].find(w => re.test(w.name));
 // Mobile: open this page inside the wallet's in-app browser, where the wallet is injected.
 const here = encodeURIComponent(location.href);
 const deepLink = {
   phantom: 'https://phantom.app/ul/browse/' + here + '?ref=' + encodeURIComponent(location.origin),
   trust: 'https://link.trustwallet.com/open_url?coin_id=501&url=' + here,
+  solflare: 'https://solflare.com/ul/v1/browse/' + here + '?ref=' + encodeURIComponent(location.origin),
 };
-const installUrl = { phantom: 'https://phantom.app/download', trust: 'https://trustwallet.com/download' };
+const installUrl = { phantom: 'https://phantom.app/download', trust: 'https://trustwallet.com/download', okx: 'https://www.okx.com/web3', solflare: 'https://solflare.com/download', backpack: 'https://backpack.app/download', metamask: 'https://metamask.io/download' };
 
 async function connectStandard(w) {
   const res = await w.features['standard:connect'].connect();
@@ -147,7 +249,7 @@ function done(walletName, address) {
   setTimeout(() => { location.href = GAME_URL; }, 900);
 }
 async function connect(kind, label, btn) {
-  const std = kind === 'phantom' ? findStandard(/phantom/i) : kind === 'trust' ? findStandard(/trust/i) : standard.get(kind);
+  const std = KNOWN[kind] ? findStandard(KNOWN[kind][0]) : standard.get(kind);
   const inj = injected[kind] ? injected[kind]() : null;
   if (!std && !inj) {
     if (deepLink[kind] && isMobile) { status('Opening ' + label + '...'); location.href = deepLink[kind]; return; }
@@ -165,12 +267,11 @@ async function connect(kind, label, btn) {
 }
 function render() {
   const tag = (k, ok) => { const el = document.querySelector('[data-tag=' + k + ']'); if (el) { el.textContent = ok ? 'Detected' : (isMobile ? 'Open app' : 'Install'); el.classList.toggle('ok', ok); } };
-  tag('phantom', !!(findStandard(/phantom/i) || injected.phantom()));
-  tag('trust', !!(findStandard(/trust/i) || injected.trust()));
-  for (const [k, re] of [['phantom', /phantom/i], ['trust', /trust/i]]) { const w = findStandard(re), el = document.querySelector('[data-logo=' + k + ']'); if (w && w.icon && el && !el.querySelector('img')) { const img = document.createElement('img'); img.src = w.icon; img.alt = ''; el.textContent = ''; el.style.background = 'transparent'; el.appendChild(img); } }
+  for (const k in KNOWN) tag(k, !!(findStandard(KNOWN[k][0]) || injected[k]()));
+  for (const [k, [re]] of Object.entries(KNOWN)) { const w = findStandard(re), el = document.querySelector('[data-logo=' + k + ']'); if (w && w.icon && el && !el.querySelector('img')) { const img = document.createElement('img'); img.src = w.icon; img.alt = ''; el.textContent = ''; el.style.background = 'transparent'; el.appendChild(img); } }
   const box = $('others'); box.innerHTML = '';
   for (const w of standard.values()) {
-    if (/phantom|trust/i.test(w.name)) continue;
+    if (/phantom|trust|okx|solflare|backpack|metamask/i.test(w.name)) continue;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'btn wbtn';
     const logo = document.createElement('span'); logo.className = 'wlogo';
     if (w.icon) { const img = document.createElement('img'); img.src = w.icon; img.alt = ''; logo.appendChild(img); }
@@ -209,13 +310,16 @@ $('privy').addEventListener('click', async () => {
   catch (_) { status('Privy could not be loaded. Check your connection and try again.'); $('privy').disabled = false; }
 });
 // an official Privy icon file placed at /img/privy.svg (from Privy's brand kit) replaces the letter tile
-{ const im = new Image(); im.alt = ''; im.onload = () => { const el = $('pvico'); el.textContent = ''; el.style.background = 'transparent'; im.style.cssText = 'width:100%;height:100%;border-radius:inherit'; el.appendChild(im); }; im.src = '/img/privy.svg'; }
+{ const q = new URLSearchParams(location.search), names = ['', '1 Split', '2 Command frame', '3 Glass slab', '4 Bento', '5 Lime strip'];
+  const set = n => { n = Math.min(5, Math.max(1, +n || 1)); document.body.dataset.v = n; return n; };
+  let v = set(q.get('v') || 2);
+  if (q.has('pick')) { const d = document.createElement('div'); d.id = 'vpick'; d.innerHTML = '<label for="vr">Style</label><input id="vr" type="range" min="1" max="5" step="1"><span></span>'; document.body.appendChild(d);
+    const r = d.querySelector('input'), l = d.querySelector('span'); r.value = v; l.textContent = names[v]; r.oninput = () => { l.textContent = names[set(r.value)]; }; } }
+{ const im = new Image(); im.alt = ''; im.onload = () => { const el = $('pvico'); el.textContent = ''; el.style.background = 'transparent'; im.style.cssText = 'width:100%;height:100%;border-radius:inherit'; el.appendChild(im); }; im.onerror = () => { if (!im.dataset.t) { im.dataset.t = 1; im.src = '/img/privy.svg'; } }; im.src = '/img/privy.png'; }
 $('phantom').addEventListener('click', e => connect('phantom', 'Phantom', e.currentTarget));
 $('trust').addEventListener('click', e => connect('trust', 'Trust Wallet', e.currentTarget));
+for (const k of ['okx', 'solflare', 'backpack', 'metamask']) $(k).addEventListener('click', e => connect(k, KNOWN[k][1], e.currentTarget));
 ready = true; render(); showConnected();
-// wallet icons: the installed wallet supplies its own official icon. For wallets that are not installed, an official icon file
-// placed at /img/wallet-<name>.svg (from that wallet's brand kit) is used; otherwise the letter tile stays.
-document.querySelectorAll('[data-logo]').forEach(el => { const im = new Image(); im.alt = ''; im.onload = () => { if (!el.querySelector('img')) { el.textContent = ''; el.style.background = 'transparent'; im.style.cssText = 'width:100%;height:100%;border-radius:inherit'; el.appendChild(im); } }; im.src = '/img/wallet-' + el.dataset.logo + '.svg'; });
 try { window.dispatchEvent(new CustomEvent('wallet-standard:app-ready', { detail: { register: registerWallet } })); } catch (_) {}
 // Some extensions inject a moment after load.
 setTimeout(render, 600); setTimeout(render, 1500);
