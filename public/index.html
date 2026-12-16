@@ -201,7 +201,7 @@ body[data-hs="4"] .btn-play,body[data-hs="4"] .btn-sec{border-radius:0;box-shado
 <canvas id="bg"></canvas>
 <div class="hero-in">
 <h1>Conquer the map.<br>Take <em>everything.</em></h1>
-<p class="lead">Claim land, grow your army and outlast every rival. AI nations never attack you: conquer them for the gold that pays for cities, ports and missiles. In multiplayer, eliminate humans to take their bounty. Build your own maps and earn from every match played on them.</p>
+<p class="lead">Claim land, grow your army and outlast every rival. AI nations never attack you: conquer them for the gold that pays for cities, ports and missiles. Fight on real-world maps, starting with the Arabian Peninsula. Spend gold on upgrades, unlock War, Economy and Defence skills as you take land, and build your own maps to play with friends.</p>
 <div class="hero-btns">
 <a class="btn-play" href="/game"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Play solo</a>
 <a class="btn-play" href="/game?mp" style="background:rgba(11,23,36,.6);color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:0 4px 0 rgba(255,255,255,.16)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm-8 0a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.3 0-7 1.2-7 3.5V19h14v-2.5C15 14.200 10.300 13 8 13zm8 0c-.3 0-.6 0-1 .1a4.200 4.200 0 0 1 2 3.400V19h6v-2.500C23 14.200 18.300 13 16 13z"/></svg> Play multiplayer</a>
@@ -217,7 +217,7 @@ body[data-hs="4"] .btn-play,body[data-hs="4"] .btn-sec{border-radius:0;box-shado
 <div class="frames">
  <article class="frame"><canvas id="fr1" width="480" height="270" aria-label="A small orange nation placed on an empty map among grey AI nations"></canvas><span class="when">0:00</span><div class="cap"><span class="n" aria-hidden="true">1</span><h3>Drop in</h3><p>Click any open land and your nation appears there with an army ready to move. Grey AI nations and other players land at the same moment.</p></div></article>
  <article class="frame"><canvas id="fr2" width="480" height="270" aria-label="Nations spreading over empty land"></canvas><span class="when">First 15 seconds</span><div class="cap"><span class="n" aria-hidden="true">2</span><h3>Land rush</h3><p>Nobody can be attacked for 15 seconds. Click empty land beside your border and your territory flows into it until the troops you sent run out.</p></div></article>
- <article class="frame"><canvas id="fr3" width="480" height="270" aria-label="Orange and red nations fighting along a border while a missile flies"></canvas><span class="when">0:15 onward</span><div class="cap"><span class="n" aria-hidden="true">3</span><h3>War</h3><p>Click a neighbour to push into them. Build towns, rail and ports for gold, then spend it on missiles, warships and boat landings.</p></div></article>
+ <article class="frame"><canvas id="fr3" width="480" height="270" aria-label="Orange and red nations fighting along a border while a missile flies"></canvas><span class="when">0:15 onward</span><div class="cap"><span class="n" aria-hidden="true">3</span><h3>War</h3><p>Click a neighbour to push into them. Build towns, rail and ports for gold, then spend it on missiles, warships, boat landings and upgrades. Every 1.5% of the map you hold earns a skill point: press Tab to spend it.</p></div></article>
  <article class="frame"><canvas id="fr4" width="480" height="270" aria-label="The orange nation covering most of the map"></canvas><span class="when">The end</span><div class="cap"><span class="n" aria-hidden="true">4</span><h3>Victory</h3><p>Hold 80% of the land, or be the last player standing, and the match is yours on the spot. Lose all your land and you are out.</p></div></article>
 </div>
 <div class="facts">
@@ -306,14 +306,14 @@ body[data-hs="4"] .btn-play,body[data-hs="4"] .btn-sec{border-radius:0;box-shado
  <ol class="steps" style="margin-top:34px">
   <li><div><h3>Pick a place</h3><p>Start from a real region of the world, upload a picture, or paint land, water, snow and mountains by hand.</p></div></li>
   <li><div><h3>Name the nations</h3><p>Drop pins where AI nations should start and give each one a name.</p></div></li>
-  <li><div><h3>Play it</h3><p>Test the map in a match straight away. Maps save on your device today; sharing them and earning from them are planned.</p></div></li>
+  <li><div><h3>Play it</h3><p>Test the map in a match straight away. Play it with friends in a private room straight away, or submit it for review to join the public rotation.</p></div></li>
  </ol>
  <a class="btn-line" href="/create">Open the map maker →</a></div>
 </div>
 </div></section>
 
 <section class="band"><div class="in">
-<div class="hide"><div><span class="kick">The Hideout</span><h3 style="margin-top:14px">Your base earns while you sleep.</h3><p>A Mint that makes Credits around the clock, a Vault that holds them until you collect, and a Relay that pays out for every match. Credits buy skins, borders and colours.</p><a class="btn-line" href="/hideout" style="margin-top:22px">Visit the Hideout →</a></div>
+<div class="hide"><div><span class="kick">The Hideout</span><h3 style="margin-top:14px">Your base earns while you sleep.</h3><p>Miners that make Credits around the clock, a GPU rack to make them faster, a Generator fuelled by playing matches, and Recon missions that bring back loot. Credits buy missile trails, skins, borders and colours in the Armory.</p><a class="btn-line" href="/hideout" style="margin-top:22px">Visit the Hideout →</a></div>
 <div class="vault" aria-hidden="true"><span id="vaultN">120</span><small>Credits waiting</small></div></div>
 </div></section>
 
@@ -326,8 +326,8 @@ body[data-hs="4"] .btn-play,body[data-hs="4"] .btn-sec{border-radius:0;box-shado
 
 <section class="band" style="padding-top:60px;padding-bottom:60px"><div class="in">
 <details class="future">
-<summary>Planned: real bounties, fees and creator rewards</summary>
-<p>Multiplayer matches are live as free test games. Nothing on this site handles real money yet. The plan is a SOL buy-in for each match: 7.5% of it would be taken as fees (2.5% to the people who made the map, 5% to SolFront) and the other 92.5% would become the player's bounty, which goes to whoever eliminates them. The winner would collect the remaining pot. None of that is switched on.</p>
+<summary>Coming at launch: paid rooms, winner takes the pot</summary>
+<p>Free matches are live now, solo and multiplayer. Paid rooms are built and switched off until launch: everyone puts in the same SOL buy-in, 7.5% is taken as fees (5% to SolFront, 2.5% to the map's creator) and the winner takes the rest of the pot. Until that switch is on, nothing on this site takes real money.</p>
 </details>
 </div></section>
 

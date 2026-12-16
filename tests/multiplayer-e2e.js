@@ -41,7 +41,9 @@ const check = (name, ok, info) => { console.log((ok ? 'PASS ' : 'FAIL ') + name 
     let R = await cmd(p.s, { t: 'factory', i: p.spawn }); check('build factory', R && R.r === '', R);
     // target: a tile owned by someone else or neutral, 20 tiles east
     let tgt = p.spawn + 25; while (p.owner[tgt] === p.me) tgt++;
-    R = await cmd(p.s, { t: 'drone', i: tgt }); check('launch drone', R && R.r === '', R);
+    // the ownership picture this test holds can be a moment old: if the nation has grown over the target since, step further east and try again
+    R = await cmd(p.s, { t: 'drone', i: tgt }); for (let n = 0; n < 8 && R && /your own land/.test(R.r || ''); n++) { tgt += 12; R = await cmd(p.s, { t: 'drone', i: tgt }); }
+    check('launch drone', R && R.r === '', R);
     await sleep(800);
     const L = p.lastS && p.lastS.L && p.lastS.L.drones; const ids = L ? L.ids : [];
     check('drone appears in snapshots', ids.length > 0, ids);

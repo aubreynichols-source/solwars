@@ -164,6 +164,32 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;heigh
 input[type=range]::-moz-range-thumb{width:12px;height:22px;background:#e9eefc;border:0;border-radius:0}
 input[type=range]:focus-visible{outline:2px solid #c6ff3d;outline-offset:3px}</style>
 <script>(function(){function f(e){var a=+e.min||0,b=e.max===''?100:+e.max;e.style.setProperty('--v',((e.value-a)/((b-a)||1)*100)+'%')}function all(){document.querySelectorAll('input[type=range]').forEach(f)}document.addEventListener('input',function(e){if(e.target&&e.target.type==='range')f(e.target)});document.addEventListener('DOMContentLoaded',function(){all();setTimeout(all,600)})})();</script>
+<style id="fit">
+/* Map maker fits one screen on a desktop: compact title row, the map scales to the space left, side panels scroll inside themselves */
+@media(min-width:1181px) and (min-height:620px){
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column}
+main{flex:1;min-height:0;display:flex;flex-direction:column;padding-top:10px!important;padding-bottom:10px!important;max-width:min(1760px,100vw - 32px)!important;width:100%}
+.foot{display:none}
+.head{margin:0 0 8px!important;align-items:center!important;gap:16px}.head h1{font-size:28px!important;line-height:1!important;margin:0!important}.head .lede{display:none}
+.steps{margin:0 0 10px!important}.steps button{padding-block:6px!important}
+.ed{flex:1;min-height:0;align-items:stretch!important;grid-template-columns:300px minmax(0,1fr) 300px!important}
+.ed>.pane{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#2b3a5c transparent;display:flex;flex-direction:column;gap:10px}
+.ed>.pane>.card{margin:0!important;flex:none}
+.ed>.mid{overflow:visible!important}
+.stage{width:min(100%,calc((100vh - 290px)*1.6))!important;margin-inline:auto}
+.stage canvas{width:100%!important;height:auto!important;display:block}
+/* step 1 sources fold into one open panel at a time */
+.acc>h3{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0!important;user-select:none}
+.acc>h3::after{content:'+';font:700 20px 'Space Mono',monospace;color:#c6ff3d}
+.acc.open>h3{margin-bottom:12px!important}.acc.open>h3::after{content:'\2212'}
+.acc:not(.open)>*:not(h3){display:none!important}
+.acc>h3:focus-visible{outline:2px solid #c6ff3d;outline-offset:4px}
+}
+</style>
+<script>document.addEventListener('DOMContentLoaded',function(){var cards=[].slice.call(document.querySelectorAll('.pane.left[data-pane="1"]>section.card'));if(cards.length<2)return;
+ function open(c){cards.forEach(function(x){var on=x===c;x.classList.toggle('open',on);x.firstElementChild.setAttribute('aria-expanded',on)})}
+ cards.forEach(function(c){c.classList.add('acc');var h=c.firstElementChild;h.setAttribute('role','button');h.tabIndex=0;h.addEventListener('click',function(){open(c)});h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();open(c)}})});open(cards[0])});</script>
 </head>
 <body>
 <header class="top"><div class="top-in">

@@ -25,9 +25,12 @@
 
   // ---- feature switches set on the admin page: pages read window.MF_FLAGS, and a notice shows while one is set ----
   window.MF_FLAGS = window.MF_FLAGS || {};
+  // Premium is hidden until the owner switches it on in Admin (its price and perks are not final)
+  var pmHide = null; try { pmHide = document.createElement('style'); pmHide.textContent = 'a[href="/premium"],.pm-strip{display:none!important}'; document.documentElement.appendChild(pmHide); } catch (_) {}
   try {
     fetch(base() + '/api/flags', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (f) {
       if (!f) return; window.MF_FLAGS = f;
+      if (f.premium && pmHide && pmHide.parentNode) pmHide.parentNode.removeChild(pmHide);
       try { document.dispatchEvent(new CustomEvent('mf-flags', { detail: f })); } catch (_) {}
       if (f.notice && !/^\/admin/.test(location.pathname)) {
         var b = document.createElement('div'); b.setAttribute('role', 'status'); b.textContent = f.notice;

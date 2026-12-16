@@ -21,6 +21,7 @@ const FLAGS = {
   shop:         { d: true,  group: 'Armory',  label: 'Armory purchases',        help: 'Buying cosmetics, bundles and the season pass.' },
   testSol:      { d: true,  group: 'Armory',  label: 'Test SOL top-up',         help: 'The "Add 1 test SOL" button. Only works while the server allows test SOL at all.' },
   money:        { d: false, group: 'Money',   label: 'Real-SOL deposits and withdrawals', help: 'Off by default. Also needs SOLANA_RPC_URL and TREASURY_ADDRESS on the server. Turning it off blocks new deposits and withdrawal requests at once.' },
+  premium:      { d: false, group: 'Money',   label: 'Premium membership page',  help: 'Shows the Premium tab and the banner on Profile. Leave off until the price and perks are final.' },
   mapSubmit:    { d: true,  group: 'Maps',    label: 'Map submissions',         help: 'Sending a map from the map maker for review.' },
 };
 // which API paths each switch guards (checked in order; first match wins)
