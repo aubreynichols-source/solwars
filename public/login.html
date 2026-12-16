@@ -147,9 +147,8 @@ body[data-v="2"] .pvgo{clip-path:none;border-radius:12px}body[data-v="2"] .pvico
 <button class="pvbtn" id="privy" type="button" aria-describedby="pvsub">
 <span class="pvtop">
 <span class="pvico" id="pvico" aria-hidden="true">P</span>
-<span class="pvtxt"><b>Continue with Privy</b><small id="pvsub">One account for new and returning players</small></span>
+<span class="pvtxt"><b>Continue with Privy</b><small id="pvsub">Email, Google or your wallet. One account for new and returning players.</small></span>
 </span>
-<span class="pvways" aria-hidden="true"><i>Google</i><i>Email</i><i>Wallet</i></span>
 <span class="pvgo">Sign in or sign up
 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
 </button>
@@ -293,7 +292,8 @@ function showConnected() {
 
 // ---- Privy: the square button opens Privy's own log in / sign up window; the server checks Privy's signed token and gives a SolFront session ----
 let privyApp = '', privyUi = null;
-fetch('/api/auth/config').then(r => r.json()).then(c => { privyApp = c.privy || ''; }).catch(() => {});
+let privyVer = '';
+fetch('/api/auth/config', { cache: 'no-store' }).then(r => r.json()).then(c => { privyApp = c.privy || ''; privyVer = c.ui || ''; console.log('[SolFront sign-in] Privy ' + (privyApp ? 'on' : 'off') + ', window build ' + (privyVer || 'unknown')); }).catch(e => console.error('[SolFront sign-in] could not read sign-in settings', e));
 // Why a Privy sign-in failed, in plain words, shown on the page and in the console (F12).
 const WHY = { key: 'the server could not read its Privy verification key (PRIVY_VERIFICATION_KEY)', ERR_JWS_SIGNATURE_VERIFICATION_FAILED: 'the server\'s Privy verification key does not match this Privy app', ERR_JWT_CLAIM_VALIDATION_FAILED: 'the server\'s PRIVY_APP_ID does not match the app that signed you in', ERR_JWT_EXPIRED: 'the Privy session expired, sign out and try again', ERR_JWS_INVALID: 'Privy sent a token the server could not read', ERR_JWT_INVALID: 'Privy sent a token the server could not read' };
 function privyFail(step, info) {
@@ -322,12 +322,15 @@ async function privyDone(access) {
   privyOut(false); console.log('[SolFront sign-in] done');
   status('Signed in as ' + (j.name || 'you') + '. Taking you to the lobby…'); setTimeout(() => { location.href = new URLSearchParams(location.search).get('next') === 'deposit' ? '/deposit' : '/lobby'; }, 700);
 }
-const loadPrivyUi = () => privyUi || (privyUi = new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/privy.ui.js'; s.onload = () => res(window.MFPrivyUI.mount(privyApp, privyDone, why => privyFail('Privy window', { message: String(why || 'closed') }))); s.onerror = () => rej(new Error('load')); document.head.appendChild(s); }).catch(e => { privyUi = null; throw e; }));
+const loadPrivyUi = () => privyUi || (privyUi = new Promise((res, rej) => { const s = document.createElement('script'); s.src = '/privy.ui.js' + (privyVer ? '?v=' + privyVer : ''); s.onload = () => res(window.MFPrivyUI.mount(privyApp, privyDone, why => privyFail('Privy window', { message: String(why || 'closed') }))); s.onerror = () => rej(new Error('load')); document.head.appendChild(s); }).catch(e => { privyUi = null; throw e; }));
 $('privy').addEventListener('click', async () => {
   if (!privyApp) { status('Privy sign-in is not switched on yet. Connect a wallet below, or play as a guest.'); return; }
   $('privy').disabled = true; status('Opening Privy…');
-  try { (await loadPrivyUi()).open(); status(''); setTimeout(() => { $('privy').disabled = false; }, 1500); }
-  catch (_) { status('Privy could not be loaded. Check your connection and try again.'); $('privy').disabled = false; }
+  console.log('[SolFront sign-in] Privy button clicked');
+  try { const ui = await loadPrivyUi(); console.log('[SolFront sign-in] Privy window loaded, state:', ui.state ? ui.state() : 'starting'); ui.open(); setTimeout(() => { $('privy').disabled = false; }, 1500);
+    // never leave the player with a click that does nothing: say so if Privy has not answered
+    setTimeout(() => { if ($('status').textContent === 'Opening Privy…' && !document.querySelector('#privy-root *, [id^=headlessui-portal-root] *')) { const st = ui.state ? ui.state() : null; console.warn('[SolFront sign-in] no Privy window after 8s, state:', st); status(st && !st.ready ? 'Privy is not answering. Check that this site\'s address is allowed in the Privy dashboard.' : 'Privy did not open its window.'); privyOut(true); } else if ($('status').textContent === 'Opening Privy…') status(''); }, 8000); }
+  catch (e) { console.error('[SolFront sign-in] Privy window failed to load', e); status('Privy could not be loaded. Check your connection and try again.'); $('privy').disabled = false; }
 });
 // an official Privy icon file placed at /img/privy.svg (from Privy's brand kit) replaces the letter tile
 { const q = new URLSearchParams(location.search), names = ['', '1 Split', '2 Command frame', '3 Glass slab', '4 Bento', '5 Lime strip'];

@@ -133,7 +133,9 @@ app.get('/privy.ui.js', (req, res) => {
   if (/\bgzip\b/.test(String(req.headers['accept-encoding'] || ''))) { res.set('Content-Encoding', 'gzip'); return res.sendFile(f); }
   require('fs').createReadStream(f).on('error', () => res.status(404).end()).pipe(require('zlib').createGunzip()).pipe(res);
 });
-app.get('/api/auth/config', (req, res) => res.json({ privy: process.env.PRIVY_APP_ID && process.env.PRIVY_VERIFICATION_KEY ? String(process.env.PRIVY_APP_ID) : '' }));
+// the script's address carries a fingerprint of the file, so a new build is never hidden behind a browser's cached copy
+let PRIVY_UI_VER = ''; try { PRIVY_UI_VER = require('crypto').createHash('sha1').update(require('fs').readFileSync(path.join(__dirname, 'server', 'privy.ui.js.gz'))).digest('hex').slice(0, 10); } catch (_) {}
+app.get('/api/auth/config', (req, res) => res.set('Cache-Control', 'no-store').json({ privy: process.env.PRIVY_APP_ID && process.env.PRIVY_VERIFICATION_KEY ? String(process.env.PRIVY_APP_ID) : '', ui: PRIVY_UI_VER }));
 // Real-SOL money: off unless the admin switch is on and SOLANA_RPC_URL + TREASURY_ADDRESS are set. The server never holds a private key.
 const money = makeMoney({ store, accounts, flag: admin.flag, cfg: { rpc: process.env.SOLANA_RPC_URL || '', treasury: process.env.TREASURY_ADDRESS || '', cluster: process.env.SOLANA_CLUSTER || 'devnet' } });
 admin.router.use('/money', money.admin);
